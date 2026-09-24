@@ -116,7 +116,13 @@ in {
       RequiresMountsFor = "/mnt/media";
       ConditionPathIsMountPoint = "/mnt/media";
     };
-    path = [pkgs.rsync pkgs.openssh];
+    # gzip is here for the same reason openssh is: the script calls the
+    # absolute path to tar and rsync, but those shell out to `gzip` and
+    # `ssh` by name. A service PATH is coreutils/findutils/gnugrep/gnused/
+    # systemd only — it does not include the system profile — so without
+    # this tar dies with "gzip: command not found" and writes a truncated
+    # archive.
+    path = [pkgs.rsync pkgs.openssh pkgs.gzip];
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${snapshot}/bin/vaultwarden-snapshot";
