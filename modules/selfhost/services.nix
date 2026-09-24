@@ -208,5 +208,30 @@ in {
   systemd.services.aria2.wants = ["mnt-media.mount"];
   users.users.aria2.extraGroups = ["users"];
 
+  # Local vision model for Arabic-aware meme descriptions. The bundled
+  # Florence-2 captioners are English-only and cannot read text at all: an
+  # Arabic meme comes back as "there is text at the top of the image".
+  #
+  # gemma3 is multimodal and multilingual, Arabic included. qwen2.5vl was
+  # tried first and emits literal question marks on real memes, so it is
+  # deliberately not declared here even though it is installed.
+  #
+  # Bound to 0.0.0.0 so the meme-search containers reach it through
+  # host.docker.internal; the port is not opened in the firewall, so this is
+  # reachable from the docker bridge and loopback only.
+  services.ollama = {
+    enable = true;
+    package = pkgs.ollama-cuda;
+    host = "0.0.0.0";
+    port = 11434;
+    loadModels = ["gemma3:4b"];
+    environmentVariables = {
+      # Descriptions are generated in long batches; the default 5m unload
+      # would reload several GB between batches.
+      OLLAMA_KEEP_ALIVE = "30m";
+      OLLAMA_CONTEXT_LENGTH = "8192";
+    };
+  };
+
   # Vaultwarden moved to modules/selfhost/vaultwarden.nix.
 }

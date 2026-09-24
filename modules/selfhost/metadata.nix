@@ -125,5 +125,17 @@
       # page has no external-endpoint token for it. See AGENTS.md.
       gatus.enable = false;
     };
+
+    meme-search = {
+      port = 3000;
+      domain = "memes";
+      homepage.group = "Media";
+      homepage.name = "Meme Search";
+      homepage.description = "Semantic meme search";
+      homepage.icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/image-search-outline.svg";
+      # The Rails app only serves the default index page without a DB hit,
+      # so a plain 200 on / is a truthful liveness check.
+      gatus.checkPath = "/";
+    };
   };
 }
