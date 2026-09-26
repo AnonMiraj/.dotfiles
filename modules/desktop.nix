@@ -20,13 +20,13 @@
     pulse.enable = true;
   };
 
-  # Desktop: Hyprland (primary) + COSMIC (backup) + Ly (TUI DM).
+  # Desktop: Hyprland (primary) + COSMIC (backup) + greetd/tuigreet (TUI DM,
+  # see modules/display-manager.nix).
   #
   # Each of them brings its own XWayland (programs.hyprland.xwayland
   # and services.desktopManager.cosmic.xwayland both default to true), so
   # programs.xwayland is not needed here.
   services.desktopManager.cosmic.enable = true;
-  services.displayManager.ly.enable = true;
 
   programs.hyprland = {
     enable = true;
@@ -45,20 +45,6 @@
   # has no hotkey of its own - the compositor binding in
   # users/nir/hyprland/binds.nix is the only thing that starts a recording.
   services.hyprwhspr-rs.enable = true;
-
-  # Ly TUI display manager config
-  services.displayManager.ly.settings = {
-    animation = "colormix";
-    bigclock = "en";
-    bigclock_12hr = false;
-    bigclock_seconds = false;
-    animation_frame_delay = 5;
-    animation_timeout_sec = 30;
-    # colormix color scheme
-    colormix_col1 = "0x00FF0000";
-    colormix_col2 = "0x0000FF00";
-    colormix_col3 = "0x200000FF";
-  };
 
   # Graphics
   hardware.graphics = {
