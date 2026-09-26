@@ -56,6 +56,10 @@
         float = true;
         keep_aspect_ratio = true;
         pin = true;
+        # PiP maps in the background and Firefox/Zen sends an xdg-activation
+        # request on every video change. focus_on_activate refuses it, but the
+        # window stays clickable and SUPER-draggable (no_focus would break both).
+        focus_on_activate = false;
         size = [
           "monitor_w * 0.25"
           "monitor_h * 0.28"
@@ -140,6 +144,20 @@
         opacity = "1.0 override 1.0 override 1.0 override";
       }
 
+      # ── Sticky floating utilities ────────────────────────
+      # scrcpy mirror + ripdrag file-drop window stay floating and pinned
+      # across workspaces.
+      {
+        match.class = "^\\.scrcpy-wrapped$";
+        float = true;
+        pin = true;
+      }
+      {
+        match.class = "^it\\.catboy\\.ripdrag$";
+        float = true;
+        pin = true;
+      }
+
       # ── Noctalia settings window ─────────────────────────
       {
         match.class = "dev.noctalia.Noctalia";
@@ -176,6 +194,7 @@
         };
         float = true;
         maximize = false;
+        focus_on_activate = false;
       }
     ];
 
