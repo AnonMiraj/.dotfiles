@@ -61,6 +61,7 @@
   hardware.i2c.enable = true;
   hardware.enableRedistributableFirmware = true;
   hardware.bluetooth.enable = true;
+  hardware.xone.enable = true;
 
   # Open ports in the firewall.
   networking.firewall.allowedTCPPorts = [22 5000 8000 9999];

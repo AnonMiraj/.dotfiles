@@ -40,6 +40,10 @@
   # OpenSSH server on every host. Keys-only / account policy is per-host.
   services.openssh.enable = true;
 
+  # Mosh — roaming-friendly SSH alternative. Adds client+server and opens
+  # UDP 60000-61000 on both hosts (openFirewall defaults to true).
+  programs.mosh.enable = true;
+
   # ── GLOBAL packages — useful on every host (desktop niro + VPS almiraj) ──
   #
   # Ownership rule: anything here is present on both hosts, so it must not
