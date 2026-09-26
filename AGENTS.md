@@ -77,7 +77,11 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 3. Run `nix run .#write-flake` to regenerate `flake.nix`.
 4. Run `nix fmt` before committing.
 5. `nix flake check` to verify.
-6. `sudo nixos-rebuild switch` to apply.
+6. Apply with `sudo /run/current-system/sw/bin/nixos-rebuild switch --flake .#niro`.
+   Agents can run this unattended: sudoers grants passwordless `NOPASSWD` for
+   `/run/current-system/sw/bin/nixos-rebuild` and `/run/current-system/sw/bin/nix`
+   only, so use those exact paths with `sudo -n`. Any other `sudo` command
+   prompts for a password.
 
 ## Key Fixes Made
 
