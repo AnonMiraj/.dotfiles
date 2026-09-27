@@ -246,16 +246,21 @@ in {
     ++ wsMove
     ++ [
       # ── Mouse wheel — workspace / column navigation ──────
-      # ws_cycle walks the occupied workspaces on the active monitor plus one
+      # ws_cycle walks the occupied workspaces on the pointed-at monitor plus one
       # empty workspace past the last of them, then wraps.
+      #
+      # The monitor under the pointer is passed explicitly so SUPER + wheel
+      # behaves the same as the unmodified wheel in the overview, which the
+      # plugin routes with scrollOverviewAt(cursor). Keyboard binds are
+      # unaffected: they never call ws_cycle.
       (mkb "SUPER + mouse_down" ''
         function()
-          ws_cycle(1)
+          ws_cycle(1, hl.get_monitor_at_cursor())
         end
       '')
       (mkb "SUPER + mouse_up" ''
         function()
-          ws_cycle(-1)
+          ws_cycle(-1, hl.get_monitor_at_cursor())
         end
       '')
       (moveToWs "SUPER + SHIFT + mouse_down" "r+1")

@@ -143,8 +143,15 @@ in {
     -- windows, plus one empty slot past the last of them, then wraps. With 1 and
     -- 2 open, down goes 1 -> 2 -> 3 (fresh and empty) -> 1. Empty workspaces
     -- left behind are skipped again once they are no longer the trailing slot.
-    ws_cycle = function(step)
-      local monitor = hl.get_active_monitor()
+    --
+    -- `monitor` is optional and both wheel call sites pass the monitor under
+    -- the pointer (binds.nix for the global SUPER + wheel, scrolloverview.nix
+    -- inside the overview submap): the wheel walks the strip it points at,
+    -- matching the plugin's own scrollOverviewAt(cursor) routing. Without an
+    -- argument the focused monitor is used, so a keyboard caller can never
+    -- accidentally follow the pointer.
+    ws_cycle = function(step, monitor)
+      monitor = monitor or hl.get_active_monitor()
       if monitor == nil then
         return
       end
