@@ -63,10 +63,6 @@
           defaultSopsFile = ../../../secrets/secrets.yaml;
           age.sshKeyPaths = ["${config.users.users.nir.home}/.ssh/id_ed25519"];
           secrets = {
-            gatus-push-tokens = {
-              path = "/var/lib/secrets/gatus-push.tokens";
-              owner = "nir";
-            };
             brave-api-key = {
               path = "${config.users.users.nir.home}/.pi/web-search.json";
               owner = "nir";

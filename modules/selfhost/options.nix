@@ -3,7 +3,7 @@
 in {
   options.my = {
     services = mkOption {
-      description = "Self-hosted service metadata for generating Caddy, Homepage, Gatus";
+      description = "Self-hosted service metadata for generating Caddy and Homepage";
       type = types.attrsOf (types.submodule ({...}: {
         options = {
           port = mkOption {
@@ -42,20 +42,6 @@ in {
               default = null;
             };
           };
-          gatus = {
-            enable = mkOption {
-              type = types.bool;
-              default = true;
-            };
-            checkPath = mkOption {
-              type = types.str;
-              default = "/";
-            };
-            conditions = mkOption {
-              type = types.listOf types.str;
-              default = ["[STATUS] == 200"];
-            };
-          };
         };
       }));
     };
@@ -73,29 +59,12 @@ in {
         });
         default = {
           "lab.almiraj.xyz".proxyTarget = "localhost:8082";
-          "status.lab.almiraj.xyz".proxyTarget = "localhost:8099";
           "home.lab.almiraj.xyz".proxyTarget = "localhost:8082";
           "paseo.lab.almiraj.xyz".proxyTarget = "custom";
         };
       };
     };
 
-    pushStatus = {
-      vpsUrl = mkOption {
-        type = types.str;
-        default = "https://status.almiraj.xyz";
-        description = "VPS Gatus URL for push-status";
-      };
-      tokenFile = mkOption {
-        type = types.str;
-        default = "/var/lib/secrets/gatus-push.tokens";
-      };
-      interval = mkOption {
-        type = types.str;
-        default = "2m";
-        description = "Timer interval (e.g. 2m, 5m)";
-      };
-    };
     vps = {
       address = mkOption {
         type = types.str;

@@ -21,8 +21,21 @@
     map (name: lib.removeSuffix ".${dnsZone}" name)
     (lib.attrNames config.services.caddy.virtualHosts);
 
+  # Every Beszel hub name is DNS-only (grey cloud) and points straight at the
+  # VPS. `*.almiraj.xyz` is Cloudflare-proxied, and the CF edges this ISP hands
+  # out (188.114.96.6/97.6) are blackholed from the home network, so proxied
+  # names do not load and agents cannot connect (the same path broke gatus
+  # pushes). Names come from `my.publicServices` (stack = beszel) plus the
+  # agent-only `hub` name.
+  vpsAddress = config.my.vps.address;
+  beszelRecords = map (domain: ''A("${lib.removeSuffix ".${dnsZone}" domain}", "${vpsAddress}", TTL(60))'') (
+    lib.mapAttrsToList (_: svc: svc.domain) (lib.filterAttrs (_: svc: svc.stack == "beszel") config.my.publicServices)
+    ++ ["hub.almiraj.xyz"]
+  );
+
   records = lib.concatStringsSep ",\n" (
     map (label: ''A("${label}", "${address}", TTL(120))'') labels
+    ++ beszelRecords
   );
 
   dnsconfig = pkgs.writeText "dnsconfig.js" ''

@@ -56,8 +56,6 @@ in {
     my.publicServices.cashflow = {
       domain = "cashflow.almiraj.xyz";
       port = 3100;
-      checkPath = "/api/health";
-      group = "games";
       stack = "cashflow";
     };
   };

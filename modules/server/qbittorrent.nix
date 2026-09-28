@@ -95,8 +95,6 @@ in {
     my.publicServices.qb = {
       domain = "qb.almiraj.xyz";
       port = 8080;
-      checkPath = "/";
-      group = "media";
       stack = "qbittorrent";
       # WebUI behind tinyauth; every path, including /api/v2, is gated.
       # There is deliberately no PATH_ALLOW for qb in

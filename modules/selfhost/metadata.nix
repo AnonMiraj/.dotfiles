@@ -7,8 +7,6 @@
 #   homepage.name = "My Service";       # optional — display name (default: capitalized attr name)
 #   homepage.description = "...";       # optional
 #   homepage.icon = "https://...";      # optional — icon URL
-#   gatus.enable = true;                # optional — default true
-#   gatus.checkPath = "/health";        # optional — default "/"
 # };
 {...}: {
   my.services = {
@@ -16,7 +14,6 @@
       port = 22;
       domain = "ssh";
       homepage.enable = false;
-      gatus.enable = false;
     };
     jellyfin = {
       port = 8096;
@@ -30,7 +27,6 @@
       homepage.group = "Dev";
       homepage.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/code-server.png";
       homepage.description = "AI coding agent orchestration";
-      gatus.checkPath = "/api/health";
     };
     transmission = {
       port = 9091;
@@ -52,7 +48,6 @@
       homepage.name = "FlareSolverr";
       homepage.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/flaresolverr.png";
       homepage.description = "Cloudflare bypass proxy";
-      gatus.checkPath = "/";
     };
     prowlarr = {
       port = 9696;
@@ -91,10 +86,6 @@
       homepage.name = "Kokoro TTS";
       homepage.icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/microphone.svg";
       homepage.description = "TTS engine";
-      # VRAM is freed by the container's own idle unload, not by stopping it,
-      # so probing it is safe: health checks are not inference and neither
-      # delay the unload nor reload the model.
-      gatus.checkPath = "/health";
     };
     homepage-dashboard = {
       port = 8082;
@@ -102,7 +93,6 @@
       homepage.enable = false;
       homepage.group = "core";
       homepage.name = "Homepage";
-      gatus.enable = true;
     };
     aria = {
       port = 6800;
@@ -111,7 +101,6 @@
       homepage.name = "Aria2";
       homepage.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/ariang.png";
       homepage.description = "Download manager";
-      gatus.enable = false;
     };
 
     vaultwarden = {
@@ -121,9 +110,6 @@
       homepage.name = "Vaultwarden";
       homepage.description = "Password manager";
       homepage.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/vaultwarden.png";
-      # LAN + tailnet only: push-status probes loopback, and the VPS status
-      # page has no external-endpoint token for it. See AGENTS.md.
-      gatus.enable = false;
     };
 
     meme-search = {
@@ -133,9 +119,6 @@
       homepage.name = "Meme Search";
       homepage.description = "Semantic meme search";
       homepage.icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/image-search-outline.svg";
-      # The Rails app only serves the default index page without a DB hit,
-      # so a plain 200 on / is a truthful liveness check.
-      gatus.checkPath = "/";
     };
   };
 }

@@ -41,10 +41,4 @@ in rec {
     then svc.homepage.icon
     else "";
 
-  # Gatus external-endpoint keys are "<group>_<name>", with anything awkward
-  # inside a URL path or a `grep` pattern replaced by a dash.
-  cleanKeyPart = s:
-    replaceStrings ["/" "," "." "#" "+" "&" " "] ["-" "-" "-" "-" "-" "-" "-"] s;
-
-  mkKey = name: group: "${cleanKeyPart group}_${cleanKeyPart name}";
 }

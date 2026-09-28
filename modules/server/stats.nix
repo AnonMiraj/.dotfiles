@@ -103,7 +103,7 @@ in {
         # and ACME noise so the numbers reflect real visitors, then tag each
         # path with its host (see annotateHost above).
         ${pkgs.gzip}/bin/zcat -f "''${files[@]}" \
-          | ${pkgs.gnugrep}/bin/grep -v -E '"User-Agent":\["Gatus|acme-challenge' \
+          | ${pkgs.gnugrep}/bin/grep -v -E 'acme-challenge' \
           | ${pkgs.python3}/bin/python3 ${annotateHost} \
           | ${pkgs.goaccess}/bin/goaccess \
               --log-format=CADDY \

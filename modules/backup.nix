@@ -23,7 +23,9 @@
     set -euo pipefail
 
     # (dest src) pairs — trailing source slash copies contents not the dir
-    targets="nixos:/etc/nixos 3x-ui:/var/lib/3x-ui caddy:/var/lib/caddy gatus:/var/lib/gatus headscale:/var/lib/headscale"
+    # Beszel hub state (PocketBase: systems, alert rules, notification URLs) is
+    # not declarative — losing it means re-adding every system by hand.
+    targets="nixos:/etc/nixos 3x-ui:/var/lib/3x-ui caddy:/var/lib/caddy headscale:/var/lib/headscale beszel:/var/lib/beszel-hub"
 
     for t in $targets; do
       name="''${t%%:*}"

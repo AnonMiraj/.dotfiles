@@ -123,9 +123,8 @@ in {
         # Kokoro releases the model from VRAM itself after this many idle seconds
         # and reloads it lazily on the next inference request (torch.cuda
         # empty_cache included), so the container can stay up without holding the
-        # ~1 GiB. The idle clock only counts inference, which is why the periodic
-        # /health probes from Gatus and push-status are harmless: a probe neither
-        # delays the unload nor brings the model back.
+        # ~1 GiB. The idle clock only counts inference, and nothing probes the
+        # health endpoint on a timer any more, so VRAM is released on idle.
         environment = {
           MODEL_AUTO_UNLOAD_TIMEOUT_SECONDS = "900";
         };

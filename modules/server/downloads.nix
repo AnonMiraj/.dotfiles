@@ -52,8 +52,6 @@ in {
     my.publicServices.dl = {
       domain = "dl.almiraj.xyz";
       port = cfg.port;
-      checkPath = "/";
-      group = "media";
       stack = "downloads";
       auth = true;
     };

@@ -17,8 +17,8 @@ in {
     "3x-ui" = {
       enable = mkEnableOption "3x-ui VPN/panel container";
     };
-    gatus = {
-      enable = mkEnableOption "gatus uptime monitor";
+    beszel = {
+      enable = mkEnableOption "Beszel hub + agent (replaces gatus)";
     };
     headscale = {
       enable = mkEnableOption "Headscale control server for Tailscale clients";

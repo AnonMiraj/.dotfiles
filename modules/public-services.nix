@@ -1,7 +1,7 @@
 # Shared registry of services exposed publicly on the VPS.
 #
 # Lives outside `modules/server/` so both hosts can read it: `almiraj` uses it
-# to generate Caddy vhosts + Gatus checks, `niro` uses it to list the same
+# to generate Caddy vhosts, `niro` uses it to list the same
 # domains on the Homepage dashboard at https://lab.almiraj.xyz.
 {lib, ...}: let
   inherit (lib) types mkOption;
@@ -26,16 +26,6 @@ in {
         stack = mkOption {
           type = types.str;
           description = "my.server.<stack>.enable flag that gates this public service.";
-        };
-        checkPath = mkOption {
-          type = types.str;
-          default = "/";
-          description = "Gatus health path on this service.";
-        };
-        group = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-          description = "Gatus group label.";
         };
         auth = mkOption {
           type = types.bool;
@@ -85,46 +75,43 @@ in {
       port = 5280;
       proxyTarget = "localhost:5280";
       stack = "bosla";
-      checkPath = "/";
-      group = "bosla";
     };
     "bosla-frontend" = {
       domain = "front.bosla.almiraj.xyz";
       port = 3001;
       stack = "bosla";
-      checkPath = "/";
-      group = "bosla";
     };
     "bosla-me" = {
       domain = "bosla.me";
       port = 3001;
       stack = "bosla";
-      checkPath = "/";
-      group = "bosla";
     };
 
     "3xui-panel" = {
       domain = "vpn.almiraj.xyz";
       port = 2053;
       stack = "3x-ui";
-      checkPath = "/";
-      group = "vpn";
     };
 
     status = {
       domain = "status.almiraj.xyz";
-      port = 8099;
-      stack = "gatus";
-      checkPath = "/";
-      group = "system";
+      port = 8090;
+      stack = "beszel";
+      # Browser-facing name: tinyauth forward_auth in front of the hub UI.
+      # `hub.almiraj.xyz` stays ungated so agents can hold their WebSocket.
+      auth = true;
+    };
+    "beszel-hub" = {
+      domain = "beszel.almiraj.xyz";
+      port = 8090;
+      stack = "beszel";
+      auth = true;
     };
 
     analytics = {
       domain = "analytics.almiraj.xyz";
       port = 8050;
       stack = "goatcounter";
-      checkPath = "/status";
-      group = "system";
       auth = true;
     };
   };
@@ -185,7 +172,12 @@ in {
     "status" = {
       name = "Status";
       domain = "status.almiraj.xyz";
-      icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/gatus.png";
+      icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/beszel.png";
+    };
+    "beszel" = {
+      name = "Monitoring";
+      domain = "beszel.almiraj.xyz";
+      icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/beszel.png";
     };
     "vpn" = {
       name = "VPN Panel";

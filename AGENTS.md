@@ -41,12 +41,11 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
   - `packages/` — desktop package lists, one file per concern
   - `backup.nix`, `battery-suspend.nix` — host services
   - `selfhost/` — all exposed services:
-    - `options.nix` — `my.*` options (`my.services`, `my.lan`, `my.vps`, `my.caddy`, `my.pushStatus`)
+    - `options.nix` — `my.*` options (`my.services`, `my.lan`, `my.vps`, `my.caddy`)
     - `metadata.nix` — service data (add a service = add one block)
     - `caddy.nix` — Caddy vhosts
     - `homepage.nix` — Homepage dashboard entries
-    - `gatus.nix` — local Gatus web config + generated endpoints
-    - `push-status.nix` — pushes local health to the VPS Gatus
+    - `beszel.nix` — Beszel agent (host metrics, systemd units, containers)
     - `acme.nix` — Let's Encrypt wildcard cert via Cloudflare DNS-01
     - `config.nix` — Avahi, dnsmasq, `/etc/hosts` split-brain entries
     - `headscale-client.nix` — Tailscale client + `my.lan.subnet` subnet router
@@ -68,7 +67,8 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
    myservice = { port = 1234; domain = "sub"; homepage.group = "Media"; };
    ```
 2. Optionally add NixOS config in `modules/selfhost/services.nix`.
-3. Caddy vhost, Homepage entry, and Gatus check are auto-generated.
+3. Caddy vhost and Homepage entry are auto-generated. Monitoring needs no
+   per-service entry: each agent reports the systemd unit it runs as.
    The Let's Encrypt wildcard cert covers `*.<my.lan.domain>` automatically.
 ## Development Workflow
 
@@ -88,7 +88,10 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 - **sops Secrets**: `.sops.yaml` uses native age key (`age1...`) not `ssh-ed25519` format.
   When re-encrypting, use `sops --encrypt --config .sops.yaml <file>` with the file
   under `secrets/` so creation rules match.
-- **Push-status**: Add `gatus.enable = false` to skip services without push tokens.
+- **Beszel agents**: `services.beszel.agent` needs both `KEY` (hub SSH public key)
+  and `TOKEN` (permanent universal token); the agent exits without a key even
+  though it registers over the WebSocket. `HUB_URL` must be `hub.almiraj.xyz`
+  rather than a Cloudflare-proxied name, see Monitoring (Beszel) below.
 - **Pi Extensions**: npm pi packages (telegram, memory, tasks, etc.) listed in `packages` array
   in `users/nir/pi/default.nix` under `home.file.".pi/agent/settings.json"`.
   pi auto-installs them via npm on startup.
@@ -100,27 +103,57 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
   `secrets/secrets.yaml` as `cloudflare-dns-api-token` (Zone:DNS:Edit on
   `almiraj.xyz`). Replace the placeholder before rebuilding.
 
-## VPS Status Page (status.niro.almiraj.xyz)
-
-Gatus on the VPS (`almiraj`) receives pushed status from all home services with
-`gatus.enable = true`. The push runs via `push-status.service`
-(triggered by `push-status.timer`).
-
-**Sync mechanism**:
-- Home `push-status` checks each service's port, then POSTs to VPS Gatus external API
-- VPS gatus config is **declarative** (`modules/server/gatus.nix`) — `external-endpoints`
-  match pushes by key (`group_Name`), tokens are inline there
-- Keys must match between home push and VPS module: `core_Homepage`, `media_Jellyfin`, etc.
-
-**When adding/removing a service**:
-1. Update `modules/selfhost/metadata.nix` (add/remove block)
-2. `sudo nixos-rebuild switch` on the desktop
-3. Update the matching `external-endpoints` in `modules/server/gatus.nix`
-4. Redeploy the VPS (deploy recipe in README.md); push-status then starts/stops automatically
-
-**Tokens** (home side): in `secrets/secrets.yaml` under `gatus-push-tokens`.
-Edit with `SOPS_AGE_KEY_FILE=$HOME/.age/key.txt sops secrets/secrets.yaml`.
-Must match the values in `modules/server/gatus.nix` on the VPS.
+## Monitoring (Beszel)
+- Hub: `services.beszel.hub` on the VPS (`modules/server/beszel.nix`), PocketBase at
+  `127.0.0.1:8090`, reachable at `status.almiraj.xyz`, `beszel.almiraj.xyz` and
+  `hub.almiraj.xyz`. All three are **DNS-only** records managed by dnscontrol
+  (`modules/selfhost/dnscontrol.nix`) with a 60s TTL, pointing straight at the
+  VPS.
+- Agents: one per host — `modules/server/beszel.nix` (VPS, loopback) and
+  `modules/selfhost/beszel.nix` (niro, dials out to `https://hub.almiraj.xyz`).
+  They report host metrics, Docker container stats and systemd unit state
+  (including `failed`) via D-Bus. No inbound port is opened on niro, and no
+  timer pushes anything, so a broken VPS path cannot stall a rebuild.
+- The hub names are DNS-only because the Cloudflare-proxied `*.almiraj.xyz`
+  names resolve to CF edges (`188.114.96.6/97.6`) that the home ISP path
+  blackholes: proxied names do not load in a browser and agents cannot
+  connect (the same path broke gatus pushes).
+- Hub SSH key: `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICfzry/LKgwtpHR1aS7QMKV82KiHZuNuepQYXJT8pvP3`
+  is pinned in both agent modules (`KEY`). It is generated on first hub start
+  and lives in the hub data dir, which `modules/backup.nix` copies.
+- Secrets: `secrets/vps.yaml` holds `beszel-user-email` / `beszel-user-password`
+  (they seed the first hub user on an empty DB) and `beszel-agent-token`;
+  `secrets/secrets.yaml` holds the same agent token for niro.
+- **The universal token must be permanent.** Enable it with
+  `GET /api/beszel/universal-token?enable=1&permanent=1` (Bearer user token from
+  `/api/collections/users/auth-with-password`). A non-permanent token expires an
+  hour after each hub start, which silently drops every agent.
+- **Alert rules, the Telegram notification URL and system names are hub state**
+  (PocketBase), not Nix. Back up `/var/lib/beszel-hub`; losing it means
+  re-adding systems and alerts by hand.
+- Notifications: the Shoutrrr URL lives in `user_settings.settings.webhooks`, a
+  **list** (`["telegram://<bot-token>@telegram?chats=<chat-id>"]`), per
+  `internal/alerts/alerts.go` `UserNotificationSettings`. A key named
+  `notifications` is read by nothing — Discord/Gotify/ntfy/Telegram both go in
+  `webhooks`. Bot token + chat id are in `secrets/vps.yaml` as
+  `beszel-telegram-token` / `beszel-telegram-chat-id` (bot `@Ezzvpskun_bot`).
+- **Alerts only use the full Shoutrrr sender when the alert owner's role is
+  `admin`.** `SendAlert` otherwise falls back to a restricted
+  `sendPublicNotification`. The initial user created by `USER_EMAIL`/
+  `USER_PASSWORD` is both a hub user and a PocketBase superuser, so fix the role
+  with `PATCH /api/collections/users/records/<id>` and
+  `Authorization: <superuser token>` from
+  `/api/collections/_superusers/auth-with-password`.
+- `POST /api/beszel/test-notification` with body `{"url": "<shoutrrr url>"}`
+  proves transport only: it bypasses both the `webhooks` lookup and the role
+  gate, so a passing test does **not** mean alerts will be delivered.
+- Alert rules created per system (6 each): `SystemdFailed`, `Status`,
+  `ContainerHealth`, CPU >85% for 5m, Memory >90% for 5m, Disk >90%. Full select
+  list also allows Temperature, Bandwidth, GPU, LoadAvg 1/5/15, Battery,
+  CPUIOWait, CPUSteal, NetworkMonitorLoss. Tune thresholds in the UI (they are
+  hub DB rows in the `alerts` collection: `user`, `system`, `name`, `value`, `min`).
+- Adding a service needs no monitoring wiring: the agent picks up the systemd
+  unit it runs as. Use `SERVICE_PATTERNS` on an agent to narrow what it reports.
 
 ## Headscale (tailnet)
 
@@ -160,5 +193,5 @@ Must match the values in `modules/server/gatus.nix` on the VPS.
 - Secrets for the VPS are in `secrets/vps.yaml` (sops, age = box host key + desktop key).
 - Deploy recipe + what's running: see README.md and `../Documents/servernetcup/todo.txt`.
 - Off-box backup: `modules/backup.nix` on `niro` pulls VPS data
-  (`/etc/nixos`, 3x-ui, caddy, gatus) to `/mnt/media/backups/almiraj` daily.
+  (`/etc/nixos`, 3x-ui, caddy, headscale, beszel) to `/mnt/media/backups/almiraj` daily.
 

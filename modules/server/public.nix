@@ -54,7 +54,11 @@ in
       virtualHosts = let
         others = attrNames (lib.filterAttrs (
             name: svc:
-              enabled name && name != "3xui-panel"
+              enabled name
+              && name != "3xui-panel"
+              # Beszel vhosts need WebSocket-friendly proxy config; they are
+              # generated explicitly below.
+              && config.my.publicServices.${name}.stack != "beszel"
           )
           config.my.publicServices);
       in
@@ -98,7 +102,40 @@ in
               }
             '';
           };
-        };
+        }
+        // lib.optionalAttrs config.my.server.beszel.enable (
+          # Beszel hub: the generic proxy config is not enough here. The hub
+          # accepts container/log uploads (10MB) and agents keep a WebSocket
+          # open, so the upstream read timeout has to be raised.
+          #
+          # `hub.almiraj.xyz` is a DNS-only record pointing at this box: agents
+          # reach the hub without Cloudflare in the path, because the proxied
+          # `*.almiraj.xyz` names resolve to CF edges that some ISP paths
+          # blackhole.
+          let
+            beszelSvcs = lib.filterAttrs (_: svc: svc.stack == "beszel") config.my.publicServices;
+            # Only the browser-facing names get tinyauth; `hub.almiraj.xyz`
+            # must stay open for the agents' WebSocket.
+            gated = map (svc: svc.domain) (lib.attrValues (lib.filterAttrs (_: svc: svc.auth) beszelSvcs));
+          in
+            lib.genAttrs (map (svc: svc.domain) (lib.attrValues beszelSvcs) ++ ["hub.almiraj.xyz"]) (name: {
+              extraConfig = ''
+                ${lib.optionalString (lib.elem name gated) ''
+                  forward_auth 127.0.0.1:${toString config.my.server.tinyauth.port} {
+                    uri /api/auth/caddy
+                  }
+                ''}
+                request_body {
+                  max_size 10MB
+                }
+                reverse_proxy 127.0.0.1:${toString config.my.publicServices."beszel-hub".port} {
+                  transport http {
+                    read_timeout 360s
+                  }
+                }
+              '';
+            })
+        );
     };
 
     networking.firewall.allowedTCPPorts = [80 443];

@@ -44,12 +44,12 @@
         my.server.public = true;
 
         # Services enabled now (mail + github-runner deferred):
-        # - gatus: status page behind Caddy
+        # - beszel: monitoring hub + agent (status.almiraj.xyz, beszel.almiraj.xyz)
         # - bosla: docker app stack (images must exist for the containers to start)
         # - 3x-ui: containerized VPN panel
         # - stats: GoAccess HTML reports built from the Caddy access logs
         # - cashflow: nix-built game server behind Caddy (see modules/server/cashflow.nix)
-        my.server.gatus.enable = true;
+        my.server.beszel.enable = true;
         my.server.bosla.enable = true;
         my.server.runner.enable = true;
         my.server."3x-ui".enable = true;
