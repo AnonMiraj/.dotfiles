@@ -30,7 +30,7 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
   because `niro` imports the whole tree while `almiraj` imports
   `modules/shared.nix`, `modules/public-services.nix`, plus `modules/server/`.
   - `shared.nix` — genuinely cross-host base (locale, nix settings, docker, ssh)
-  - `public-services.nix` — shared public service registry + Homepage VPS list
+  - `public-services.nix` — shared public service registry + Glance VPS list
   - `system.nix` — niro host identity, users, networking, hardware, base services
   - `boot.nix` — grub + EFI (niro)
   - `nvidia.nix` — GPU, kernel parameters and PRIME offload (niro)
@@ -46,7 +46,7 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
     - `caddy.nix` — Caddy vhosts
     - `glance.nix` — Glance dashboard (`lab.almiraj.xyz`, 8085): pages Home /
       Media / System / VPS. Bookmarks and monitor icons come from the same
-      metadata as Homepage; the Beszel / Sonarr / Jellyfin cards are
+      metadata as the service list; the Beszel / Sonarr / Jellyfin cards are
       third-party templates; no extra service is needed for any of it.
     - `widgets/*.html` — vendored community-widget templates
       (beszel-server-stats, arr-releases, jellyfin-latest, media-server-history,
@@ -54,8 +54,6 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
       content except for the notes at the top of the jellyfin ones and
       arr-releases: Jellyfin needs `ApiKey=` (not `api_key=`), and links and
       images must use the Caddy name while the data requests stay on loopback.
-    - `homepage.nix` — Homepage dashboard entries (still served on
-      home.lab.almiraj.xyz / 8082; Glance replaced it at lab.almiraj.xyz)
     - `beszel.nix` — Beszel agent (host metrics, systemd units, containers)
     - `acme.nix` — Let's Encrypt wildcard cert via Cloudflare DNS-01
     - `config.nix` — Avahi, dnsmasq, `/etc/hosts` split-brain entries
@@ -82,10 +80,10 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 
 1. Add metadata block to `modules/selfhost/metadata.nix`:
    ```nix
-   myservice = { port = 1234; domain = "sub"; homepage.group = "Media"; };
+   myservice = { port = 1234; domain = "sub"; dashboard.icon = "https://..."; };
    ```
 2. Optionally add NixOS config in `modules/selfhost/services.nix`.
-3. Caddy vhost, the Glance status board and the Homepage entry are all
+3. Caddy vhost, the DNS-only A record and the Glance status board are all
    auto-generated from that block, so a new service needs no dashboard edit.
    Monitoring needs no per-service entry either: each agent reports the systemd
    unit it runs as.
@@ -191,6 +189,9 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
   Synced by dnscontrol (`modules/selfhost/dnscontrol.nix`) on every rebuild;
   the record list comes from the Niro Caddy vhosts and NO_PURGE leaves
   every other record alone. Preview with `just dns-preview`.
+- NO_PURGE means a *removed* vhost leaves its A record behind (that is how
+  `home.lab.almiraj.xyz`, `piweb.` and `status.lab.almiraj.xyz` outlived their
+  services). Delete those by hand in Cloudflare when a vhost goes away.
 - ACL policy: `modules/server/headscale.nix` writes
   `/etc/headscale/policy.hujson` (grants: own devices plus
   `my.lan.subnet` on 22/53/80/443/ICMP). Reload with

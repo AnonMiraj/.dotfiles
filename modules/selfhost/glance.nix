@@ -1,10 +1,9 @@
 # Glance dashboard (https://github.com/glanceapp/glance), trialled as an
 # alternative to the Homepage dashboard.
 #
-# Entries are generated from `my.services` (same source as
-# modules/selfhost/homepage.nix) plus `my.publicDashboard`, so a new service
-# only needs one metadata block. Reachable at glance.<my.lan.domain>; the
-# Caddy vhost and the DNS-only A record are generated from the my.services
+# Entries are generated from `my.services` plus `my.publicDashboard`, so a new
+# service only needs one metadata block. Reachable at glance.<my.lan.domain>;
+# the Caddy vhost and the DNS-only A record are generated from the my.services
 # block, so nothing else has to be wired up.
 {
   config,
@@ -20,7 +19,7 @@
 
   enabledNames =
     builtins.attrNames
-    (lib.filterAttrs (_: svc: svc.homepage.enable) config.my.services);
+    (lib.filterAttrs (_: svc: svc.dashboard.enable) config.my.services);
 
   vpsLink = key: svc:
     {

@@ -3,7 +3,7 @@
 in {
   options.my = {
     services = mkOption {
-      description = "Self-hosted service metadata for generating Caddy and Homepage";
+      description = "Self-hosted service metadata for generating Caddy and the Glance dashboard";
       type = types.attrsOf (types.submodule ({...}: {
         options = {
           port = mkOption {
@@ -19,21 +19,12 @@ in {
             default = null;
             description = "Override proxy target (default: localhost:<port>)";
           };
-          homepage = {
+          dashboard = {
             enable = mkOption {
               type = types.bool;
               default = true;
             };
-            group = mkOption {
-              type = types.nullOr types.str;
-              default = null;
-              description = "Homepage group (Media / Dev / System)";
-            };
             name = mkOption {
-              type = types.nullOr types.str;
-              default = null;
-            };
-            description = mkOption {
               type = types.nullOr types.str;
               default = null;
             };
@@ -48,20 +39,17 @@ in {
 
     caddy = {
       extraVhosts = mkOption {
-        description = "Extra Caddy vhosts not tied to a service (e.g. lab.almiraj.xyz -> homepage)";
+        description = "Extra Caddy vhosts not tied to a service (e.g. lab.almiraj.xyz -> glance)";
         type = types.attrsOf (types.submodule {
           options = {
             proxyTarget = mkOption {
               type = types.str;
-              description = "Reverse proxy target (e.g. localhost:8082)";
+              description = "Reverse proxy target (e.g. localhost:8085)";
             };
           };
         });
         default = {
-          # Glance (modules/selfhost/glance.nix) is the dashboard now; Homepage
-          # stays reachable on home.lab.almiraj.xyz / port 8082.
           "lab.almiraj.xyz".proxyTarget = "localhost:8085";
-          "home.lab.almiraj.xyz".proxyTarget = "localhost:8082";
           "paseo.lab.almiraj.xyz".proxyTarget = "custom";
         };
       };

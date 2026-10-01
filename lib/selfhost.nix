@@ -20,24 +20,14 @@ in rec {
   capFirst = s: (substring 0 1 (toUpper s)) + (substring 1 (-1) s);
 
   displayName = name: svc:
-    if svc.homepage.name != null
-    then svc.homepage.name
+    if svc.dashboard.name != null
+    then svc.dashboard.name
     else capFirst name;
 
   domainOf = svc: "${svc.domain}.${domain}";
 
-  groupOf = svc:
-    if svc.homepage.group != null
-    then svc.homepage.group
-    else "Other";
-
-  descOf = svc:
-    if svc.homepage.description != null
-    then svc.homepage.description
-    else "";
-
   iconOf = svc:
-    if svc.homepage.icon != null
-    then svc.homepage.icon
+    if svc.dashboard.icon != null
+    then svc.dashboard.icon
     else "";
 }

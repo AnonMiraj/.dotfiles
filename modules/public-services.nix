@@ -2,7 +2,7 @@
 #
 # Lives outside `modules/server/` so both hosts can read it: `almiraj` uses it
 # to generate Caddy vhosts, `niro` uses it to list the same
-# domains on the Homepage dashboard at https://lab.almiraj.xyz.
+# domains on the Glance dashboard at https://lab.almiraj.xyz.
 {lib, ...}: let
   inherit (lib) types mkOption;
 in {
@@ -41,7 +41,7 @@ in {
   };
 
   options.my.publicDashboard = mkOption {
-    description = "Curated public domains shown on the Homepage dashboard.";
+    description = "Curated public domains shown on the Glance dashboard.";
     type = types.attrsOf (types.submodule ({...}: {
       options = {
         name = mkOption {
@@ -116,7 +116,7 @@ in {
     };
   };
 
-  # Curated for the Homepage dashboard: no bosla services, everything else
+  # Curated for the Glance dashboard: no bosla services, everything else
   # public on the VPS.
   config.my.publicDashboard = {
     "almiraj-xyz" = {

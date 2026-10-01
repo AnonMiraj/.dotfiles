@@ -13,7 +13,6 @@
   inherit (lib) mapAttrsToList nameValuePair;
   inherit (h) domain domainOf acmeHost;
 
-  homeHost = "home.${domain}";
   paseoHost = "paseo.${domain}";
   ariaHost = "aria.${domain}";
 
@@ -37,7 +36,6 @@
 
   extras = [
     (mkVhost domain config.my.caddy.extraVhosts.${domain})
-    (mkVhost homeHost config.my.caddy.extraVhosts.${homeHost})
     # Paseo — custom path routing
     (nameValuePair paseoHost {
       useACMEHost = acmeHost;
