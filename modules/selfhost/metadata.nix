@@ -120,5 +120,14 @@
       homepage.description = "Semantic meme search";
       homepage.icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/image-search-outline.svg";
     };
+
+    manga = {
+      port = 8088;
+      domain = "manga";
+      homepage.group = "Dev";
+      homepage.name = "Manga";
+      homepage.description = "";
+      homepage.icon = "";
+    };
   };
 }
