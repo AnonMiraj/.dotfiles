@@ -16,6 +16,7 @@
         "https://vicinae.cachix.org"
         "https://nvf.cachix.org"
         "https://noctalia.cachix.org"
+        "https://gang-of-beads.cachix.org"
       ];
       trusted-public-keys = [
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
@@ -27,6 +28,7 @@
         "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
         "nvf.cachix.org-1:7D+YxLvO0ZtsY+MKZwq9JngtftxPtk+WXoHI5q7uO0Y="
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+        "gang-of-beads.cachix.org-1:oeKLfGX21CJJ8AUAhGoesrIy2i8vlXCEn6yT4x1hqX0="
       ];
     };
     outputs =
@@ -100,6 +102,14 @@
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
+      # PI WEB (Gang-of-Beads) — pi sessions in a browser, kept alive by its
+      # own session daemon. Deliberately does not follow our nixpkgs: the
+      # package built against its own nixpkgs (nixos-26.05) is what
+      # gang-of-beads.cachix.org holds, so following would force a local build
+      # of the node-pty native module.
+      pi-web = {
+        url = "github:Gang-of-Beads/pi-web/v2.202609.28";
+      };
       llm-agents = {
         url = "github:numtide/llm-agents.nix";
         inputs = {

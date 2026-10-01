@@ -57,6 +57,13 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
   ignores it; import it explicitly with `import ../../lib/selfhost.nix`.
 - **`users/nir/`**: Home-manager configuration (import-tree auto-imports).
   - `pi/default.nix` — pi agent settings, packages, extensions, skills, keybindings
+  - `pi-web/default.nix` — PI WEB (`Gang-of-Beads/pi-web`): `programs.pi-web`
+    enables the `pi-web-sessiond` + `pi-web` systemd **user** services, so
+    `users.users.nir.linger` is what starts them at boot. Sessions come from
+    pi's own `~/.pi/agent/sessions`; the `pi-web` metadata block in
+    `modules/selfhost/metadata.nix` gives Caddy the `sessions.<my.lan.domain>`
+    vhost. The flake input deliberately does not follow our nixpkgs so the
+    `gang-of-beads.cachix.org` cache applies (see `nix/flake-file.nix`).
 - **`secrets/secrets.yaml`**: Encrypted secrets (sops + SSH key).
 - **`.pi/skills/`**: Project-specific agent skills.
 

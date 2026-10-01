@@ -430,6 +430,28 @@
     "home-manager_2": {
       "inputs": {
         "nixpkgs": [
+          "pi-web",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787377438,
+        "narHash": "sha256-Sxu1NLTD/Ern6hFGLlZmtKCSct3YQXZI/lls8RE1XeM=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "65258d5c65a250189fde2e35f490d15e064c4c62",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "release-26.05",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "home-manager_3": {
+      "inputs": {
+        "nixpkgs": [
           "zen-browser",
           "nixpkgs"
         ]
@@ -588,6 +610,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1787962033,
+        "narHash": "sha256-u6z9VTZA4Kf3RkHQo9sQI7NI4Ei/uiU9vrMqOiwWP1Y=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c5c4a43b0e8056328ec4529f735cabdb8f1942bb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "noctalia": {
       "inputs": {
         "nixpkgs": [
@@ -673,6 +711,26 @@
         "type": "github"
       }
     },
+    "pi-web": {
+      "inputs": {
+        "home-manager": "home-manager_2",
+        "nixpkgs": "nixpkgs_2"
+      },
+      "locked": {
+        "lastModified": 1790690459,
+        "narHash": "sha256-a+D1dWyZC0TzJzKy//jT27qmFX1XyjWcAmaVy8goiME=",
+        "owner": "Gang-of-Beads",
+        "repo": "pi-web",
+        "rev": "163e9fff9bab4ccf599c51fc8d53811550a80adc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Gang-of-Beads",
+        "ref": "v2.202609.28",
+        "repo": "pi-web",
+        "type": "github"
+      }
+    },
     "pre-commit-hooks": {
       "inputs": {
         "flake-compat": [
@@ -721,6 +779,7 @@
         "noctalia": "noctalia",
         "nvf": "nvf",
         "paseo": "paseo",
+        "pi-web": "pi-web",
         "skills-flake": "skills-flake",
         "sops-nix": "sops-nix",
         "treefmt-nix": "treefmt-nix",
@@ -1004,7 +1063,7 @@
     },
     "zen-browser": {
       "inputs": {
-        "home-manager": "home-manager_2",
+        "home-manager": "home-manager_3",
         "nixpkgs": [
           "nixpkgs"
         ]

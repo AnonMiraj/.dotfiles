@@ -54,6 +54,9 @@
     shell = pkgs.fish;
     packages = with pkgs; [
     ];
+    # PI WEB runs as systemd *user* services; linger starts nir's user manager
+    # at boot so the session daemon is up before the first login.
+    linger = true;
   };
   programs.nix-ld.enable = true;
   virtualisation.docker.daemon.settings.features.cdi = true;

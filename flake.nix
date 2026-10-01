@@ -25,6 +25,7 @@
       "https://vicinae.cachix.org"
       "https://nvf.cachix.org"
       "https://noctalia.cachix.org"
+      "https://gang-of-beads.cachix.org"
     ];
     trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
@@ -36,6 +37,7 @@
       "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
       "nvf.cachix.org-1:7D+YxLvO0ZtsY+MKZwq9JngtftxPtk+WXoHI5q7uO0Y="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+      "gang-of-beads.cachix.org-1:oeKLfGX21CJJ8AUAhGoesrIy2i8vlXCEn6yT4x1hqX0="
     ];
   };
 
@@ -104,6 +106,7 @@
       url = "github:getpaseo/paseo/c5442ef0a24af06d32b35a21f7ac8d257917f8dd";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    pi-web.url = "github:Gang-of-Beads/pi-web/v2.202609.28";
     skills-flake = {
       url = "github:bitbloxhub/skills-flake";
       inputs = {

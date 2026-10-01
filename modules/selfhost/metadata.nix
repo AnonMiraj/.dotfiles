@@ -129,5 +129,14 @@
       homepage.description = "";
       homepage.icon = "";
     };
+
+    pi-web = {
+      port = 8504;
+      domain = "sessions";
+      homepage.group = "Dev";
+      homepage.name = "Pi Web";
+      homepage.description = "Pi sessions in the browser, session daemon keeps them alive";
+      homepage.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/pi.png";
+    };
   };
 }

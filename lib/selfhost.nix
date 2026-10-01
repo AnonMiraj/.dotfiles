@@ -40,5 +40,4 @@ in rec {
     if svc.homepage.icon != null
     then svc.homepage.icon
     else "";
-
 }
