@@ -8,16 +8,18 @@
   inherit (lib) mapAttrsToList;
   inherit (h) domain domainOf;
 in {
-  # 8880 is gone: Kokoro publishes on loopback only, so Caddy reaches it
-  # without needing a firewall hole.
   networking.firewall.allowedTCPPorts = [80 443 6767 6768];
   # DNS (53) is not global: only the home subnet and the tailnet may
   # query dnsmasq, so a foreign Wi-Fi cannot use this box as a resolver.
-  networking.firewall.extraInputRules = ''
-    ip saddr ${config.my.lan.subnet} tcp dport 53 accept
-    ip saddr ${config.my.lan.subnet} udp dport 53 accept
-    iifname "tailscale0" tcp dport 53 accept
-    iifname "tailscale0" udp dport 53 accept
+  #
+  # This must be extraCommands, not extraInputRules: the latter is declared by
+  # the nftables backend only and is silently ignored with the iptables backend
+  # this host runs, so the scoping above had no effect at all.
+  networking.firewall.extraCommands = ''
+    iptables -A nixos-fw -s ${config.my.lan.subnet} -p udp --dport 53 -j nixos-fw-accept
+    iptables -A nixos-fw -s ${config.my.lan.subnet} -p tcp --dport 53 -j nixos-fw-accept
+    iptables -A nixos-fw -i tailscale0 -p udp --dport 53 -j nixos-fw-accept
+    iptables -A nixos-fw -i tailscale0 -p tcp --dport 53 -j nixos-fw-accept
   '';
 
   services.avahi = {
