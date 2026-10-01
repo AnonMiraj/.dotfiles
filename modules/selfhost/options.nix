@@ -58,7 +58,9 @@ in {
           };
         });
         default = {
-          "lab.almiraj.xyz".proxyTarget = "localhost:8082";
+          # Glance (modules/selfhost/glance.nix) is the dashboard now; Homepage
+          # stays reachable on home.lab.almiraj.xyz / port 8082.
+          "lab.almiraj.xyz".proxyTarget = "localhost:8085";
           "home.lab.almiraj.xyz".proxyTarget = "localhost:8082";
           "paseo.lab.almiraj.xyz".proxyTarget = "custom";
         };

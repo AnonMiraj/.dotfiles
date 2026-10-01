@@ -44,7 +44,18 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
     - `options.nix` — `my.*` options (`my.services`, `my.lan`, `my.vps`, `my.caddy`)
     - `metadata.nix` — service data (add a service = add one block)
     - `caddy.nix` — Caddy vhosts
-    - `homepage.nix` — Homepage dashboard entries
+    - `glance.nix` — Glance dashboard (`lab.almiraj.xyz`, 8085): pages Home /
+      Media / System / VPS. Bookmarks and monitor icons come from the same
+      metadata as Homepage; the Beszel / Sonarr / Jellyfin cards are
+      third-party templates; no extra service is needed for any of it.
+    - `widgets/*.html` — vendored community-widget templates
+      (beszel-server-stats, arr-releases, jellyfin-latest, media-server-history,
+      glances-stats), each read with `builtins.readFile`. Unpatched upstream
+      content except for the notes at the top of the jellyfin ones and
+      arr-releases: Jellyfin needs `ApiKey=` (not `api_key=`), and links and
+      images must use the Caddy name while the data requests stay on loopback.
+    - `homepage.nix` — Homepage dashboard entries (still served on
+      home.lab.almiraj.xyz / 8082; Glance replaced it at lab.almiraj.xyz)
     - `beszel.nix` — Beszel agent (host metrics, systemd units, containers)
     - `acme.nix` — Let's Encrypt wildcard cert via Cloudflare DNS-01
     - `config.nix` — Avahi, dnsmasq, `/etc/hosts` split-brain entries
@@ -74,8 +85,10 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
    myservice = { port = 1234; domain = "sub"; homepage.group = "Media"; };
    ```
 2. Optionally add NixOS config in `modules/selfhost/services.nix`.
-3. Caddy vhost and Homepage entry are auto-generated. Monitoring needs no
-   per-service entry: each agent reports the systemd unit it runs as.
+3. Caddy vhost, the Glance status board and the Homepage entry are all
+   auto-generated from that block, so a new service needs no dashboard edit.
+   Monitoring needs no per-service entry either: each agent reports the systemd
+   unit it runs as.
    The Let's Encrypt wildcard cert covers `*.<my.lan.domain>` automatically.
 ## Development Workflow
 

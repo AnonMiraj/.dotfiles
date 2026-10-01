@@ -94,6 +94,10 @@
       homepage.group = "core";
       homepage.name = "Homepage";
     };
+    glance = {
+      port = 8085;
+      domain = "glance";
+    };
     aria = {
       port = 6800;
       domain = "aria";
