@@ -117,27 +117,24 @@ in {
   };
 
   # Curated for the Glance dashboard: no bosla services, everything else
-  # public on the VPS.
+  # public on the VPS. Icons must be externally hosted: a favicon served by a
+  # Cloudflare-proxied name is blackholed from the home network, so it would
+  # never load in the browser.
   config.my.publicDashboard = {
     "almiraj-xyz" = {
       name = "almiraj.xyz";
       domain = "almiraj.xyz";
-      icon = "https://almiraj.xyz/images/favicon-32x32.png";
+      icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/rabbit.svg";
     };
     "aldebaran-moe" = {
       name = "Aldebaran";
       domain = "aldebaran.moe";
       icon = "https://aldebaran.moe/img/icons/favicon-32.png";
     };
-    "sciadv" = {
-      name = "SciADV";
-      domain = "sciadv.almiraj.xyz";
-      icon = "https://sciadv.almiraj.xyz/img/icons/favicon-32.png";
-    };
     "gsoc" = {
       name = "GSoC Mirror";
       domain = "gsoc.almiraj.xyz";
-      icon = "https://gsoc.almiraj.xyz/favicon-32x32.png";
+      icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/google.svg";
     };
     "stats" = {
       name = "Stats";
@@ -152,12 +149,12 @@ in {
     "auth" = {
       name = "Auth";
       domain = "auth.almiraj.xyz";
-      icon = "https://auth.almiraj.xyz/favicon.ico";
+      icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/svg/tinyauth.svg";
     };
     "cashflow" = {
       name = "Cash Flow";
       domain = "cashflow.almiraj.xyz";
-      icon = "https://cashflow.almiraj.xyz/favicon.svg";
+      icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/cash-multiple.svg";
     };
     "qbittorrent" = {
       name = "qBittorrent";
