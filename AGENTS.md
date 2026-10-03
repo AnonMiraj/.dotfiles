@@ -81,6 +81,9 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 1. Add metadata block to `modules/selfhost/metadata.nix`:
    ```nix
    myservice = { port = 1234; domain = "sub"; dashboard.icon = "https://..."; };
+   # optional: `href = "https://...";` overrides the dashboard link (e.g.
+   # Kokoro -> /web/), `dashboard.enable = false;` hides it from the board.
+   # An `https://` proxyTarget (Sunshine) gets tls_insecure_skip_verify.
    ```
 2. Optionally add NixOS config in `modules/selfhost/services.nix`.
 3. Caddy vhost, the DNS-only A record and the Glance status board are all

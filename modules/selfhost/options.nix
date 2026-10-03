@@ -19,6 +19,11 @@ in {
             default = null;
             description = "Override proxy target (default: localhost:<port>)";
           };
+          href = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+            description = "Override the dashboard link target (default: https://<domain>)";
+          };
           dashboard = {
             enable = mkOption {
               type = types.bool;

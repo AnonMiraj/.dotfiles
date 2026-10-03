@@ -26,12 +26,24 @@
       --replace '</head>' '<script src="/rpc-preset.js"></script></head>'
   '';
 
+  # Sunshine's own web UI listens over HTTPS with a self-signed certificate,
+  # so an https:// target needs a transport that skips verification. Every
+  # other target is plain HTTP and gets the simple form.
+  proxyBlock = target:
+    if lib.hasPrefix "https://" target
+    then ''
+      reverse_proxy ${target} {
+        transport http {
+          tls_insecure_skip_verify
+        }
+      }
+    ''
+    else "reverse_proxy ${target}";
+
   mkVhost = name: vh:
     nameValuePair name {
       useACMEHost = acmeHost;
-      extraConfig = ''
-        reverse_proxy ${vh.proxyTarget}
-      '';
+      extraConfig = proxyBlock vh.proxyTarget;
     };
 
   extras = [
@@ -73,13 +85,11 @@
   generated = mapAttrsToList (name: svc:
     nameValuePair (domainOf svc) {
       useACMEHost = acmeHost;
-      extraConfig = ''
-        reverse_proxy ${
-          if svc.proxyTarget != null
-          then svc.proxyTarget
-          else "localhost:${toString svc.port}"
-        }
-      '';
+      extraConfig = proxyBlock (
+        if svc.proxyTarget != null
+        then svc.proxyTarget
+        else "localhost:${toString svc.port}"
+      );
     })
   config.my.services;
 in {

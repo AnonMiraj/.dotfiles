@@ -11,7 +11,7 @@
   ...
 }: let
   h = import ../../lib/selfhost.nix {inherit lib config;};
-  inherit (h) displayName domain domainOf iconOf;
+  inherit (h) displayName domain domainOf hrefOf iconOf;
 
   svcOf = name: config.my.services.${name};
 
@@ -40,11 +40,17 @@
     links = lib.mapAttrsToList vpsLink config.my.publicDashboard;
   };
 
-  # Some services do not answer 200 on `/` (Kokoro's FastAPI root is a 404
-  # while its /health is the real readiness check), so the check URL is
-  # overridden per service. The link stays the Caddy name either way.
-  checkOverrides = {
-    kokoro = "http://127.0.0.1:${toString config.my.services.kokoro.port}/health";
+  # Some services need more than the default `GET /`: Kokoro's FastAPI root is
+  # a 404 (so the check URL moves to /health) and Sunshine's config UI answers
+  # 401 even when healthy. Both are keyed by metadata name; the link stays the
+  # hrefOf/Caddy name either way.
+  siteOverrides = {
+    kokoro = {
+      "check-url" = "http://127.0.0.1:${toString config.my.services.kokoro.port}/health";
+    };
+    sunshine = {
+      "alt-status-codes" = [401];
+    };
   };
 
   # Every row gets an image from the same place the rest of the dashboard does:
@@ -58,12 +64,10 @@
   in
     {
       title = displayName name svc;
-      url = "https://${domainOf svc}";
+      url = hrefOf svc;
       inherit icon;
     }
-    // lib.optionalAttrs (checkOverrides ? ${name}) {
-      "check-url" = checkOverrides.${name};
-    })
+    // (siteOverrides.${name} or {}))
   enabledNames;
 
   # VPS names are deliberately not monitored from here: the Cloudflare-proxied

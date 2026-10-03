@@ -3,6 +3,7 @@
 #   port = 1234;                        # required — local port
 #   domain = "sub";                     # required — subdomain.lab.almiraj.xyz
 #   proxyTarget = "localhost:1234";     # optional — override proxy target
+#   href = "https://...";               # optional — override dashboard link
 #   dashboard.name = "My Service";       # optional — display name (default: capitalized attr name)
 #   dashboard.icon = "https://...";      # optional — icon URL
 # };
@@ -17,6 +18,13 @@
       port = 8096;
       domain = "fin";
       dashboard.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/jellyfin.png";
+    };
+    sunshine = {
+      port = 47990;
+      domain = "sunshine";
+      # Sunshine's config UI only exists over HTTPS with a self-signed cert.
+      proxyTarget = "https://127.0.0.1:47990";
+      dashboard.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/sunshine.png";
     };
     paseo = {
       port = 6767;
@@ -66,10 +74,15 @@
       domain = "kokoro";
       dashboard.name = "Kokoro TTS";
       dashboard.icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/microphone.svg";
+      # FastAPI root is a 404; the UI lives under /web/.
+      href = "https://kokoro.lab.almiraj.xyz/web/";
     };
     glance = {
       port = 8085;
       domain = "glance";
+      # The dashboard itself is kept out of the status board but still gets
+      # its Caddy vhost and DNS record.
+      dashboard.enable = false;
     };
     aria = {
       port = 6800;
@@ -97,13 +110,14 @@
       domain = "manga";
       dashboard.name = "Manga";
       dashboard.icon = "";
+      dashboard.enable = false;
     };
 
     pi-web = {
       port = 8504;
       domain = "sessions";
       dashboard.name = "Pi Web";
-      dashboard.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/pi.png";
+      dashboard.icon = "https://sessions.lab.almiraj.xyz/favicon.svg";
     };
   };
 }

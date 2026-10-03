@@ -26,6 +26,13 @@ in rec {
 
   domainOf = svc: "${svc.domain}.${domain}";
 
+  # Where the dashboard should send the browser. Services that are not useful
+  # at their root (Kokoro's only UI is under /web/) override this.
+  hrefOf = svc:
+    if svc.href != null
+    then svc.href
+    else "https://${domainOf svc}";
+
   iconOf = svc:
     if svc.dashboard.icon != null
     then svc.dashboard.icon
