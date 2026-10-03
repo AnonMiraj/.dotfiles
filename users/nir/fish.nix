@@ -75,6 +75,18 @@
         commandline -r (string trim --right (cat $tmpfile))
         rm -f $tmpfile > /dev/null 2>&1
       '';
+
+      rget = {
+        wraps = "rclone";
+        body = ''
+          # Remove the trailing slash if autocomplete added one
+          set clean_src (string replace -r '/$' "" $argv[1])
+          # Split by the colon to remove the remote name (almiraj:)
+          set dest (string split -m 1 ':' $clean_src)[-1]
+
+          rclone sync $argv[1] "./$dest" -P
+        '';
+      };
     };
 
     binds = {
