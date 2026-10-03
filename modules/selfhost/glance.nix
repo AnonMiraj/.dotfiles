@@ -21,7 +21,22 @@
     builtins.attrNames
     (lib.filterAttrs (_: svc: svc.dashboard.enable) config.my.services);
 
-  vpsLink = key: svc:
+  # VPS board. These checks run from niro, and every Cloudflare-proxied
+  # *.almiraj.xyz name is blackholed on this ISP path, so only the DNS-only
+  # records reach the VPS directly. Proxied names keep their public link but
+  # check the hub instead, so the dot reflects "is the VPS up", never a false
+  # red for a healthy service.
+  vpsDirectNames = ["aldebaran-moe" "status" "beszel" "vpn" "headscale"];
+
+  vpsDirectOverrides = {
+    # tinyauth answers 401 for an authenticated name that is up.
+    status."alt-status-codes" = [401];
+    beszel."alt-status-codes" = [401];
+    # 3x-ui's root is a 404; the panel path is the real readiness check.
+    vpn."check-url" = "https://vpn.almiraj.xyz/xui_oV36PZWw/";
+  };
+
+  vpsMonitorSites = lib.mapAttrsToList (key: svc:
     {
       title =
         if svc.name != null
@@ -31,14 +46,18 @@
         if svc.href != null
         then svc.href
         else "https://${svc.domain}";
+      icon =
+        if svc.icon != null
+        then svc.icon
+        else "mdi:web";
     }
-    // lib.optionalAttrs (svc.description != null) {description = svc.description;}
-    // lib.optionalAttrs (svc.icon != null) {icon = svc.icon;};
-
-  vpsLinks = {
-    title = "VPS";
-    links = lib.mapAttrsToList vpsLink config.my.publicDashboard;
-  };
+    // (vpsDirectOverrides.${key} or {})
+    // (
+      if lib.elem key vpsDirectNames
+      then {}
+      else {"check-url" = "https://hub.almiraj.xyz/";}
+    ))
+  config.my.publicDashboard;
 
   # Some services need more than the default `GET /`: Kokoro's FastAPI root is
   # a 404 (so the check URL moves to /health) and Sunshine's config UI answers
@@ -290,11 +309,6 @@
       }
     ];
   };
-
-  servicesBookmarks = title: groups: {
-    type = "bookmarks";
-    inherit title groups;
-  };
 in {
   services.glance = {
     enable = true;
@@ -371,7 +385,8 @@ in {
           ];
         }
 
-        # Hub-reported metrics for both hosts plus the public names.
+        # Hub-reported metrics for both hosts plus a status board over the
+        # public names (see vpsMonitorSites).
         {
           name = "VPS";
           columns = [
@@ -379,7 +394,12 @@ in {
               size = "full";
               widgets = [
                 beszelWidget
-                (servicesBookmarks "VPS" [vpsLinks])
+                {
+                  type = "monitor";
+                  title = "Status";
+                  cache = "1m";
+                  sites = vpsMonitorSites;
+                }
               ];
             }
           ];
