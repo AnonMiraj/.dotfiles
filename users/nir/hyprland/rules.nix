@@ -22,8 +22,8 @@
         suppress_event = "maximize";
       }
       {
-        match.class = ".*";
-        idle_inhibit = "fullscreen";
+        match.fullscreen_state_internal = 2;
+        idle_inhibit = "focus";
       }
       {
         match.title = ".*\\.exe";
