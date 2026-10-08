@@ -25,7 +25,9 @@
     # (dest src) pairs — trailing source slash copies contents not the dir
     # Beszel hub state (PocketBase: systems, alert rules, notification URLs) is
     # not declarative — losing it means re-adding every system by hand.
-    targets="nixos:/etc/nixos 3x-ui:/var/lib/3x-ui caddy:/var/lib/caddy headscale:/var/lib/headscale beszel:/var/lib/beszel-hub"
+    # Scribe sites: the waitlist sign-ups and Scribe Cloud's SQLite/runtime
+    # state are written by the containers, so only here can they be recovered.
+    targets="nixos:/etc/nixos 3x-ui:/var/lib/3x-ui caddy:/var/lib/caddy headscale:/var/lib/headscale beszel:/var/lib/beszel-hub scribe:/var/lib/scribe-site scribe-cloud:/var/lib/scribe-cloud"
 
     for t in $targets; do
       name="''${t%%:*}"

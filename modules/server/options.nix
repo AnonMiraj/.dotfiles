@@ -35,6 +35,11 @@ in {
     gsoc = {
       enable = mkEnableOption "GSoC organizations mirror (gsoc.almiraj.xyz → www.gsocorganizations.dev)";
     };
+    scribe = {
+      enable = mkEnableOption ''
+        Scribe sites on mko.software: the waitlist page (scribe.mko.software)
+        and the Scribe Cloud API (cloud.scribe.mko.software)'';
+    };
     stats = {
       enable = mkEnableOption "GoAccess access-log reports (stats.almiraj.xyz)";
     };

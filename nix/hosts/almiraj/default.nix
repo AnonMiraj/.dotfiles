@@ -25,6 +25,8 @@
         my.server.aldebaran.enable = true;
         my.server.goatcounter.enable = true;
         my.server.gsoc.enable = true;
+        # Scribe waitlist + Scribe Cloud (mko.software, DNS at name.com, no Cloudflare)
+        my.server.scribe.enable = true;
         my.server.stats = {
           enable = true;
           anonymizeIp = false; # report sits behind tinyauth
