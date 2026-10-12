@@ -116,8 +116,21 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 - **Pi Extensions**: npm pi packages (telegram, memory, tasks, etc.) listed in `packages` array
   in `users/nir/pi/default.nix` under `home.file.".pi/agent/settings.json"`.
   pi auto-installs them via npm on startup.
-- **Brave API key** (pi-web-access): stored in `secrets/secrets.yaml` as `brave-api-key`.
-  sops writes it to `~/.pi/web-search.json` (symlink to `/run/secrets/brave-api-key`).
+- **Brave API key** (pi-web-access): the raw key lives in `secrets/secrets.yaml` as
+  `brave-api-key` and is rendered at `/run/secrets/brave-api-key` (not symlinked to
+  the config path). `nix/hosts/niro/default.nix` composes it with the non-secret
+  pi-web-access settings and renders the result at **two paths on purpose**:
+  `~/.pi/web-search.json` and `~/.pi/agent/web-search.json` (`piWebSearchConfig` is
+  the single source of truth for both). pi-web-access resolves its config dir from
+  `PI_CODING_AGENT_DIR` when set, else `XDG_CONFIG_HOME/pi`, else `~/.pi`; PI WEB's
+  `sessiond` always exports `PI_CODING_AGENT_DIR` as the agent dir, and tmux panes
+  started under it inherit that, so PI WEB sessions look in `~/.pi/agent` while a
+  plain terminal session looks in `~/.pi`. Render both, or half the sessions
+  silently lose the key (Brave is skipped when no credential resolves).
+  Edit those settings in Nix, not in the secret: `workflow = "none"` never opens
+  the curator browser for a search, `autoOpenBrowser = false` stops `/websearch`
+  from launching one either, and `summaryModel` names a cheap model for the rare
+  explicitly requested summary.
 - **Split-brain DNS / ACME**: `my.lan.domain` (`lab.almiraj.xyz`) is served on the
   LAN by dnsmasq and publicly only for the DNS-01 TXT challenge. Caddy uses the
   wildcard cert from `modules/selfhost/acme.nix`. The Cloudflare token lives in

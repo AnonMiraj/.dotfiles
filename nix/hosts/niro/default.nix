@@ -14,7 +14,20 @@
         inputs',
         self',
         ...
-      }: {
+      }: let
+        # pi-web-access resolves its config directory from PI_CODING_AGENT_DIR
+        # when set, else XDG_CONFIG_HOME/pi, else ~/.pi. PI WEB's sessiond
+        # always exports PI_CODING_AGENT_DIR (the agent dir), and tmux panes
+        # started under it inherit that, so a PI WEB session looks in
+        # ~/.pi/agent while a plain terminal session looks in ~/.pi. Render the
+        # same file at both paths so every resolution order finds it.
+        piWebSearchConfig = builtins.toJSON {
+          braveApiKey = config.sops.placeholder."brave-api-key";
+          workflow = "none";
+          autoOpenBrowser = false;
+          summaryModel = "opencode-go/mimo-v2.6-flash";
+        };
+      in {
         imports = [
           ./hardware-configuration.nix
           ../../../cachix.nix
@@ -64,9 +77,22 @@
           age.sshKeyPaths = ["${config.users.users.nir.home}/.ssh/id_ed25519"];
           secrets = {
             brave-api-key = {
-              path = "${config.users.users.nir.home}/.pi/web-search.json";
               owner = "nir";
             };
+          };
+          # Only the Brave key stays encrypted. The rest of the
+          # pi-web-access config is declared here: never open the curator
+          # browser for a search, and use a cheap model if a summary is
+          # actually requested.
+          templates.pi-web-search = {
+            path = "${config.users.users.nir.home}/.pi/web-search.json";
+            owner = "nir";
+            content = piWebSearchConfig;
+          };
+          templates.pi-web-search-agent-dir = {
+            path = "${config.users.users.nir.home}/.pi/agent/web-search.json";
+            owner = "nir";
+            content = piWebSearchConfig;
           };
         };
       };
