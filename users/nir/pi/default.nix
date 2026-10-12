@@ -35,7 +35,7 @@
   # Seed values for ~/.pi/agent/{settings,keybindings}.json. Pi owns these
   # files at runtime, so they are only written when missing (see activation).
   piSettings = builtins.toJSON {
-    defaultProvider = "oc-sdk-go";
+    defaultProvider = "opencode-go";
     defaultModel = "deepseek-v4.1-flash";
     hideThinkingBlock = false;
     defaultThinkingLevel = "low";
@@ -43,13 +43,19 @@
     followUpMode = "all";
     enableInstallTelemetry = false;
     packages = [
-      "npm:pi-opencode-bridge@0.2.1"
-      "npm:@llblab/pi-telegram@0.44.0"
-      "npm:@ff-labs/pi-fff@0.10.6"
-      "git:github.com/AnonMiraj/pi-ask"
+      "npm:@llblab/pi-telegram@0.55.1"
+      "npm:@ff-labs/pi-fff@0.11.0"
+      # Pinned to a commit: an unpinned git source tracks the default branch,
+      # so a `pi install` would silently change the extension set.
+      "git:github.com/AnonMiraj/pi-ask@15318e014bc55d3da8e2a2e151e2712285e6cb7c"
       "npm:@tintinweb/pi-tasks@0.9.0"
-      "npm:@trevonistrevon/pi-loop@0.7.14"
-      "npm:pi-web-access@0.28.0"
+      "npm:@trevonistrevon/pi-loop@0.7.17"
+      "npm:pi-web-access@0.38.0"
+      # Same project as `programs.pi-web` (the flake input running the two
+      # systemd services). This npm copy only supplies the /pi-web command
+      # extension, so take its version from the flake input: an unpinned npm
+      # source would reconcile to latest and skew against the daemon.
+      "npm:@gang-of-beads/pi-web@${config.programs.pi-web.package.version}"
     ];
   };
 
@@ -62,8 +68,8 @@ in {
   imports = [inputs.skills-flake.homeModules.default];
 
   home.packages = [
-    inputs.llm-agents.packages.${pkgs.system}.pi
-    inputs.llm-agents.packages.${pkgs.system}.skills
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.skills
   ];
 
   # Pi writes these atomically on /settings, Ctrl+S, and `pi install`. Do not
@@ -101,8 +107,8 @@ in {
     enable = true;
     agents.pi.enable = true;
     skills = {
-      inherit (inputs.skills-flake.packages.${pkgs.system}.skills.github.juliusbrussee.caveman) caveman;
-      inherit (inputs.skills-flake.packages.${pkgs.system}.skills.github.openclaw.openclaw) tmux;
+      inherit (inputs.skills-flake.packages.${pkgs.stdenv.hostPlatform.system}.skills.github.juliusbrussee.caveman) caveman;
+      inherit (inputs.skills-flake.packages.${pkgs.stdenv.hostPlatform.system}.skills.github.openclaw.openclaw) tmux;
     };
   };
 }
