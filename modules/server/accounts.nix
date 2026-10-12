@@ -31,6 +31,8 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMbSLj6t8hoUSosDojStzA/o04KeeHo0gy9k3X8Q+rvx"
       # provided second key
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKnVCrOMY5uA8I0vhWajRWVFc38/wF2bJHBO/zT3YM09"
+      # provided third key
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC/VJwLe4Rnfi2KwtIJroKD31j+eWrzCjgkJGv3u883c"
     ];
   };
 }
