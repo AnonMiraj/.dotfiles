@@ -55,4 +55,24 @@
 
     Install.WantedBy = ["graphical-session.target"];
   };
+
+  # fcitx5 (Japanese via Mozc, see modules/input-method.nix). Run the
+  # system-profile wrapper, not bare ${pkgs.fcitx5}: it carries the add-on
+  # paths, without which Mozc shows up as unavailable.
+  systemd.user.services.fcitx5 = {
+    Unit = {
+      Description = "Fcitx5 input method";
+      After = ["graphical-session.target"];
+      PartOf = ["graphical-session.target"];
+    };
+
+    Service = {
+      ExecStart = "/run/current-system/sw/bin/fcitx5";
+      # fcitx5 only starts its XIM server (used by XWayland apps) when it sees
+      # this in its own environment.
+      Environment = ["XMODIFIERS=@im=fcitx"];
+    };
+
+    Install.WantedBy = ["graphical-session.target"];
+  };
 }
