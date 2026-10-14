@@ -81,6 +81,10 @@ in {
     # `python cloud/deploy.py` stops the container to swap in new code; always
     # (not the module's on-failure) brings it back even on a clean exit.
     systemd.services.docker-scribe-cloud.serviceConfig.Restart = lib.mkForce "always";
+    # Restart=always plus the default start limit once turned a deploy stop into
+    # `start-limit-hit`, which left the unit dead until an admin reset it. 0 drops
+    # the limit: the container needs no restart budget to be healthy.
+    systemd.services.docker-scribe-cloud.startLimitIntervalSec = 0;
 
     services.caddy.virtualHosts.${domain} = {
       extraConfig = ''

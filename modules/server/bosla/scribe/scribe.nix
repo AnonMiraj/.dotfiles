@@ -68,6 +68,9 @@ in {
     # on-failure only restarts on a non-zero exit, which depends on the signal
     # handling of whatever server.py turns out to be; always is deterministic.
     systemd.services.docker-scribe-site.serviceConfig.Restart = lib.mkForce "always";
+    # Same start limit problem as scribe-cloud: a deploy stop that turns into a
+    # restart loop would brick the unit until an admin reset it.
+    systemd.services.docker-scribe-site.startLimitIntervalSec = 0;
 
     services.caddy.virtualHosts."scribe.mko.software" = {
       extraConfig = ''
