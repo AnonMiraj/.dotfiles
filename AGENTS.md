@@ -60,6 +60,14 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
     - `headscale-client.nix` — Tailscale client + `my.lan.subnet` subnet router
     - `containers.nix` — docker containers
     - `services.nix` — NixOS service enablement
+    - `suwayomi-server` (in `services.nix`) — manga server running the Mihon
+      extensions, `suwayomi.<lan>`, 4567 loopback. Its Local source root is
+      `/mnt/media/Manga/Eng` (Local source takes exactly one root, upstream
+      issue #877); the Japanese tree is deliberately not served. Downloads
+      land in `Manga/Downloads`. Scraped sources are the main point. Pinned
+      to 2.4.2366 by an override in `services.nix` because nixpkgs still
+      ships 2.1.1867, which cannot read the protobuf Keiyoushi index. See
+      Key Fixes.
   - `server/` — VPS-only modules (`my.server.*`), see the VPS notes below
 - **`lib/selfhost.nix`**: Shared derivations used by `modules/selfhost/*`
   (`domainOf`, `displayName`, `acmeHost`, ...). Not a module, so `import-tree`
@@ -105,6 +113,20 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
    prompts for a password.
 
 ## Key Fixes Made
+
+- **Suwayomi**: three quirks. (1) nixpkgs pins 2.1.1867, which reads only
+  `repo/index.min.json`; Keiyoushi now publishes `repo/index.pb` (the old
+  file is a two-entry stub), so `services.suwayomi-server.package` is
+  overridden to 2.4.2366 in `modules/selfhost/services.nix` — bump version +
+  `nix hash file` of the release jar when updating. (2) The module passes
+  `-Dsuwayomi.tachidesk.config.server.rootDir` after `-jar`, so the JVM never
+  sees it and 2.4 resolves its data dir through XDG; the unit sets
+  `XDG_DATA_HOME=/var/lib/suwayomi-server/.local/share` to keep state in the
+  module's dataDir instead of `~nir/.local/share/Tachidesk`. (3) 2.4 renamed
+  config keys (`extensionRepos` -> `extensionStores`, `basicAuth*` ->
+  `authMode`); the module's `settings.server` writes either, but use the new
+  names to avoid a migration warning each boot. `kcefEnabled = false` stops a
+  243 MB CEF download.
 
 - **sops Secrets**: `.sops.yaml` uses native age key (`age1...`) not `ssh-ed25519` format.
   When re-encrypting, use `sops --encrypt --config .sops.yaml <file>` with the file

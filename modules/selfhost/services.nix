@@ -4,6 +4,17 @@
   ...
 }: let
   domain = config.my.lan.domain;
+
+  # nixpkgs still pins Suwayomi 2.1.1867, which predates the protobuf
+  # extension-repo format Keiyoushi now publishes (read `repo/index.pb`, not
+  # `index.min.json`). Only the jar and its hash change here.
+  suwayomi = pkgs.suwayomi-server.overrideAttrs (_: rec {
+    version = "2.4.2366";
+    src = pkgs.fetchurl {
+      url = "https://github.com/Suwayomi/Suwayomi-Server/releases/download/v${version}/Suwayomi-Server-v${version}.jar";
+      hash = "sha256-r5/rIK+dfr6eMHaebG68f8erHERziNQuAoCx2l/ge/0=";
+    };
+  });
 in {
   systemd.services.glances = {
     description = "Glances system monitor";
@@ -169,6 +180,47 @@ in {
       OLLAMA_CONTEXT_LENGTH = "8192";
     };
   };
+
+  # Suwayomi — runs the Mihon/Tachiyomi extension APKs server-side, so the
+  # library downloads while the phone sleeps and every device reads the same
+  # chapters. Also serves the local library: Local source accepts exactly one
+  # root (multi-root is upstream feature request #877), and that root is
+  # Manga/Eng — the Japanese tree stays out of Suwayomi.
+  services.suwayomi-server = {
+    enable = true;
+    package = suwayomi;
+    # The service reads /mnt/media and writes downloads there, so it runs as
+    # nir:users like jellyfin and audiobookshelf do.
+    user = "nir";
+    group = "users";
+    settings.server = {
+      ip = "127.0.0.1";
+      port = 4567;
+      # Keiyoushi only publishes the new protobuf index now; the old
+      # index.min.json is a two-entry stub. 2.4 calls these "stores"
+      # (server.extensionRepos is the deprecated spelling).
+      extensionStores = ["https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.pb"];
+      localSourcePath = "/mnt/media/Manga/Eng";
+      downloadsPath = "/mnt/media/Manga/Downloads";
+      downloadAsCbz = true;
+      # No desktop here: kcef drags in a 243 MB Chromium download, and the
+      # tray icon is pointless in a service.
+      kcefEnabled = false;
+      systemTrayEnabled = false;
+    };
+  };
+
+  systemd.services.suwayomi-server.after = ["mnt-media.mount"];
+  systemd.services.suwayomi-server.wants = ["mnt-media.mount"];
+  # The upstream jar resolves its data dir through AppDirs, i.e. from
+  # XDG_DATA_HOME (the -Dsuwayomi.tachidesk.config.server.rootDir the module
+  # passes lands after `-jar`, so the JVM never sees it). Pointing
+  # XDG_DATA_HOME at the module's dataDir keeps the state where the module
+  # already creates it, instead of under the service user's home.
+  systemd.services.suwayomi-server.environment.XDG_DATA_HOME = "/var/lib/suwayomi-server/.local/share";
+
+  # Suwayomi refuses a downloadsPath that does not exist yet, so create it.
+  systemd.tmpfiles.rules = ["d /mnt/media/Manga/Downloads 2775 nir users -"];
 
   # Vaultwarden moved to modules/selfhost/vaultwarden.nix.
 }

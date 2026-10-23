@@ -119,5 +119,12 @@
       dashboard.name = "Pi Web";
       dashboard.icon = "https://sessions.lab.almiraj.xyz/favicon.svg";
     };
+
+    suwayomi = {
+      port = 4567;
+      domain = "suwayomi";
+      dashboard.name = "Suwayomi";
+      dashboard.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/suwayomi.png";
+    };
   };
 }
