@@ -228,6 +228,7 @@ in {
       environment = {
         SUPABASE_URL = "http://127.0.0.1:8000";
         PORT = "3000";
+        NODE_OPTIONS = "--max-http-header-size=4194304";
         HOSTNAME = "127.0.0.2";
         SUPABASE_PUBLIC_URL = apiUrl;
         API_BASE_URL = readestUrl;
