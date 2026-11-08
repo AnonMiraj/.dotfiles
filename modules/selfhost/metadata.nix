@@ -19,6 +19,18 @@
       domain = "fin";
       dashboard.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/jellyfin.png";
     };
+    audiobookshelf = {
+      port = 13378;
+      domain = "books";
+      dashboard.name = "Audiobookshelf";
+      dashboard.icon = "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons@main/png/audiobookshelf.png";
+    };
+    audiobook-maker = {
+      port = 7860;
+      domain = "make";
+      dashboard.name = "Audiobook Maker";
+      dashboard.icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/book-plus.svg";
+    };
     sunshine = {
       port = 47990;
       domain = "sunshine";
@@ -77,6 +89,23 @@
       # FastAPI root is a 404; the UI lives under /web/.
       href = "https://kokoro.lab.almiraj.xyz/web/";
     };
+    readest = {
+      port = 3000;
+      proxyTarget = "127.0.0.2:3000";
+      domain = "readest";
+      dashboard.name = "Readest";
+      dashboard.icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/book-open-page-variant.svg";
+    };
+    readest-api = {
+      port = 8000;
+      domain = "readest-api";
+      dashboard.enable = false;
+    };
+    readest-s3 = {
+      port = 9000;
+      domain = "readest-s3";
+      dashboard.enable = false;
+    };
     glance = {
       port = 8085;
       domain = "glance";
@@ -99,7 +128,7 @@
     };
 
     meme-search = {
-      port = 3000;
+      port = 4010;
       domain = "memes";
       dashboard.name = "Meme Search";
       dashboard.icon = "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/image-search-outline.svg";
