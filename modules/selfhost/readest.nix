@@ -221,7 +221,7 @@ in {
     };
 
     readest-client = {
-      image = "ghcr.io/readest/readest:latest";
+      image = "ghcr.io/readest/readest:0.12.10";
       pull = "missing";
       extraOptions = ["--network=host"];
       environmentFiles = [config.sops.templates."readest-client.env".path];

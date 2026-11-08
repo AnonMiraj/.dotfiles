@@ -1,0 +1,18 @@
+--- a/main.lua	2026-10-21 10:42:04.293040025 +0300
++++ b/main.lua	2026-10-21 10:42:17.693642034 +0300
+@@ -66,10 +66,12 @@
+       result=$(
+         zoxide query -ls 2>/dev/null \
+         | awk -v home="$HOME" '{
+-            w=8-length($1); pad=""; for(i=0;i<w;i++) pad=pad" ";
+-            display=$NF; sub("^" home, "~", display);
++            score=$1;
++            sub(/^[ \t]*[0-9.]+[ \t]+/, "");
++            display=$0; sub("^" home, "~", display);
++            w=8-length(score); pad=""; for(i=0;i<w;i++) pad=pad" ";
+             # \033[32m is Green, \033[0m resets it
+-            print pad "\033[32m" $1 "\033[0m │ " display "\t" $NF
++            print pad "\033[32m" score "\033[0m │ " display "\t" $0
+           }' \
+         | fzf \
+             --ansi --no-sort --height=100% --layout=reverse --info=inline-right --scheme=path --delimiter='\t' --with-nth=1 \

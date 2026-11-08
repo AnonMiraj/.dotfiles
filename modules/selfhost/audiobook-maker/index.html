@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Audiobook Maker</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #14161a;
+        --card: #1d2026;
+        --line: #2c313a;
+        --text: #e6e8ec;
+        --dim: #9aa1ad;
+        --accent: #7cc4ff;
+        --ok: #63d68f;
+        --warn: #ffc46b;
+        --bad: #ff7a7a;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 1.5rem 1rem 4rem;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.5 system-ui, sans-serif;
+        max-width: 46rem;
+        margin-inline: auto;
+      }
+      h1 { font-size: 1.3rem; margin: 0 0 .25rem; }
+      .sub { color: var(--dim); font-size: .85rem; margin-bottom: 1.25rem; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+      label { display: block; font-size: .78rem; color: var(--dim); margin-bottom: .25rem; }
+      input, select, button {
+        font: inherit;
+        color: var(--text);
+        background: #12141a;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: .5rem .6rem;
+        width: 100%;
+      }
+      input[type="file"] { padding: .4rem; }
+      button {
+        background: #23303d;
+        border-color: #35506b;
+        cursor: pointer;
+        width: auto;
+        padding: .5rem .9rem;
+      }
+      button.primary { background: #1d4368; border-color: #2f6ea9; font-weight: 600; }
+      button.danger { background: #3a2020; border-color: #6b3535; }
+      button:disabled { opacity: .5; cursor: default; }
+      .row { display: flex; gap: .6rem; flex-wrap: wrap; }
+      .row > * { flex: 1 1 10rem; }
+      .row.tight > * { flex: 0 0 auto; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+      .meta { color: var(--dim); font-size: .85rem; }
+      .meta b { color: var(--text); font-weight: 600; }
+      .thumb { width: 84px; border-radius: 6px; border: 1px solid var(--line); }
+      .badge {
+        font-size: .72rem;
+        padding: .15rem .45rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--dim);
+      }
+      .s-running { color: var(--accent); border-color: #2f6ea9; }
+      .s-done { color: var(--ok); border-color: #2c5f40; }
+      .s-error { color: var(--bad); border-color: #6b3535; }
+      .s-canceled { color: var(--warn); border-color: #6b5a35; }
+      .bar { height: 6px; background: #12141a; border-radius: 999px; overflow: hidden; margin: .5rem 0 .4rem; }
+      .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .4s; }
+      .job h3 { margin: 0 0 .15rem; font-size: 1rem; }
+      .job .head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+      .err { color: var(--bad); font-size: .85rem; white-space: pre-wrap; }
+      .path { font-family: ui-monospace, monospace; font-size: .78rem; color: var(--dim); word-break: break-all; }
+      details { margin-top: .5rem; }
+      pre {
+        background: #12141a;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: .6rem;
+        font-size: .74rem;
+        max-height: 14rem;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+      .hint { color: var(--dim); font-size: .78rem; margin-top: .35rem; }
+      ul.chapters { margin: .4rem 0 0; padding-left: 1.1rem; color: var(--dim); font-size: .8rem; max-height: 10rem; overflow: auto; }
+      a { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <h1>Audiobook Maker</h1>
+    <div class="sub" id="health">reading status…</div>
+
+    <div class="card">
+      <label for="epub">EPUB</label>
+      <div class="row tight">
+        <input id="epub" type="file" accept=".epub,application/epub+zip" />
+        <button id="read">Read EPUB</button>
+      </div>
+      <div class="hint" id="inspectHint">Nothing is generated until you press Start.</div>
+
+      <div id="preview" style="display:none; margin-top:.9rem">
+        <div class="row tight" style="align-items:flex-start">
+          <img id="cover" class="thumb" alt="" style="display:none" />
+          <div class="meta" id="bookInfo"></div>
+        </div>
+        <details>
+          <summary class="meta">Chapter list</summary>
+          <ul class="chapters" id="chapterList"></ul>
+        </details>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid2">
+        <div>
+          <label for="mode">Output mode</label>
+          <select id="mode">
+            <option value="m4b">.m4b audiobook (Audiobookshelf library)</option>
+            <option value="narrated">narrated EPUB (read-along, sentence sync)</option>
+          </select>
+        </div>
+        <div><label for="title">Title</label><input id="title" /></div>
+        <div><label for="author">Author</label><input id="author" /></div>
+        <div><label for="series">Series (blank = standalone)</label><input id="series" /></div>
+        <div><label for="sequence">Volume / sequence</label><input id="sequence" placeholder="1" /></div>
+        <div><label for="voice">Voice</label><select id="voice"></select></div>
+        <div><label for="speed">Speed</label><input id="speed" type="number" min="0.5" max="2" step="0.05" value="1" /></div>
+        <div id="splitField">
+          <label for="split">Split every N chapters (blank = one file)</label>
+          <input id="split" type="number" min="1" step="1" placeholder="e.g. 10" />
+        </div>
+        <div id="formatField" style="display:none">
+          <label for="aformat">Audio inside the EPUB</label>
+          <select id="aformat">
+            <option value="mp3:64k">mp3 64k (default)</option>
+            <option value="opus:32k">opus 32k (about half the size)</option>
+            <option value="opus:24k">opus 24k (smallest)</option>
+          </select>
+        </div>
+        <div style="align-self:end"><button class="primary" id="start">Start</button></div>
+      </div>
+      <div class="hint" id="targetHint"></div>
+    </div>
+
+    <div id="jobs"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+      let draft = null
+
+      async function j (url, options) {
+        const response = await fetch(url, options)
+        const text = await response.text()
+        let body
+        try { body = JSON.parse(text) } catch { body = { detail: text } }
+        if (!response.ok) throw new Error(body.detail || response.statusText)
+        return body
+      }
+
+      function fmtMinutes (minutes) {
+        if (minutes == null) return '?'
+        const h = Math.floor(minutes / 60)
+        return h ? `${h}h ${minutes % 60}m` : `${minutes}m`
+      }
+
+      async function health () {
+        try {
+          const data = await j('/api/health')
+          $('health').innerHTML =
+            `Kokoro <b>${data.kokoro.status || '?'}</b> · library <b>${data.library}</b>` +
+            ` · queued <b>${data.queued}</b>`
+        } catch (error) {
+          $('health').textContent = 'status unavailable: ' + error.message
+        }
+      }
+
+      async function voices () {
+        try {
+          const data = await j('/api/voices')
+          $('voice').innerHTML = data.voices
+            .map((v) => `<option value="${v}"${v === data.default ? ' selected' : ''}>${v}</option>`)
+            .join('')
+        } catch (error) {
+          $('voice').innerHTML = `<option value="${error.default || 'af_heart'}">af_heart</option>`
+        }
+      }
+
+      $('read').addEventListener('click', async () => {
+        const file = $('epub').files[0]
+        if (!file) return
+        $('read').disabled = true
+        $('inspectHint').textContent = 'reading EPUB…'
+        const form = new FormData()
+        form.append('file', file)
+        try {
+          draft = await j('/api/inspect', { method: 'POST', body: form })
+          $('title').value = draft.title || ''
+          $('author').value = draft.author || ''
+          $('series').value = draft.series || ''
+          $('sequence').value = draft.sequence || ''
+          $('bookInfo').innerHTML =
+            `<b>${draft.chapters}</b> chapters · <b>${fmtMinutes(draft.estMinutes)}</b> estimated` +
+            ` · ${draft.chars.toLocaleString()} characters` +
+            (draft.series ? ` · series <b>${draft.series}</b>` : '') +
+            `<br>${draft.filename}`
+          $('chapterList').innerHTML = draft.chapterTitles
+            .map((t) => `<li>${t.replace(/[<>&]/g, '')}</li>`)
+            .join('')
+          $('preview').style.display = ''
+          if (draft.hasCover) {
+            $('cover').src = `/api/drafts/${draft.draftId}/cover`
+            $('cover').style.display = ''
+          } else {
+            $('cover').style.display = 'none'
+          }
+          $('inspectHint').textContent = 'Ready. Adjust the fields, then press Start.'
+        } catch (error) {
+          draft = null
+          $('inspectHint').textContent = 'error: ' + error.message
+        } finally {
+          $('read').disabled = false
+        }
+      })
+
+      function targetPath () {
+        const author = $('author').value.trim() || 'Unknown Author'
+        const title = $('title').value.trim() || 'Untitled'
+        const series = $('series').value.trim()
+        const sequence = $('sequence').value.trim() || '1'
+        return series
+          ? `${author}/${series}/Vol ${sequence} - ${title}/`
+          : `${author}/${title}/`
+      }
+
+      function refreshTarget () {
+        const split = $('split').value.trim()
+        const narrated = $('mode').value === 'narrated'
+        $('splitField').style.display = narrated ? 'none' : ''
+        $('formatField').style.display = narrated ? '' : 'none'
+        $('targetHint').innerHTML = narrated
+          ? 'Runs spantrack against Kokoro: one sentence per clip, EPUB 3 Media Overlays. ' +
+            'No library copy - the narrated <span class="path">.epub</span> comes back as a download. ' +
+            'Plays in Thorium / BookFusion / Apple Books; Audiobookshelf cannot play it yet.'
+          : `Writes to <span class="path">${targetPath()}</span>` +
+            (split ? ` · one .m4b per ${split} chapters` : ' · one .m4b with chapter marks')
+      }
+      ;['title', 'author', 'series', 'sequence', 'split', 'mode'].forEach((id) =>
+        $(id).addEventListener('input', refreshTarget)
+      )
+      refreshTarget()
+
+      $('start').addEventListener('click', async () => {
+        if (!draft) return ($('inspectHint').textContent = 'read an EPUB first')
+        $('start').disabled = true
+        const form = new FormData()
+        form.append('draftId', draft.draftId)
+        form.append('title', $('title').value.trim() || draft.title)
+        form.append('author', $('author').value.trim())
+        form.append('series', $('series').value.trim())
+        form.append('sequence', $('sequence').value.trim())
+        form.append('voice', $('voice').value)
+        form.append('speed', $('speed').value || '1')
+        form.append('split', $('split').value.trim())
+        form.append('mode', $('mode').value)
+        form.append('audioFormat', $('aformat').value)
+        try {
+          await j('/api/jobs', { method: 'POST', body: form })
+          $('inspectHint').textContent = 'job queued — progress below.'
+          $('epub').value = ''
+          draft = null
+          $('preview').style.display = 'none'
+        } catch (error) {
+          $('inspectHint').textContent = 'error: ' + error.message
+        } finally {
+          $('start').disabled = false
+          draw()
+        }
+      })
+
+      function jobCard (job) {
+        const total = job.segments_total || 1
+        const percent = Math.min(100, Math.round((job.segments_done / total) * 100))
+        const facts = []
+        if (job.chapters_total) facts.push(`${job.chapters_done || 0}/${job.chapters_total} chapters`)
+        if (job.est_seconds) facts.push(`~${fmtMinutes(Math.round(job.est_seconds / 60))} audio`)
+        if (job.duration_seconds) facts.push(`${fmtMinutes(Math.round(job.duration_seconds / 60))} written`)
+        if (job.split) facts.push(`split every ${job.split}`)
+        facts.push(job.mode === 'narrated' ? 'narrated EPUB' : 'm4b')
+        if (job.mode === 'narrated' && job.audio_format) facts.push(job.audio_format)
+        facts.push(job.voice)
+        facts.push(`speed ${job.speed}`)
+        return `
+          <div class="card job">
+            <div class="head">
+              <h3>${esc(job.title)}</h3>
+              <span class="badge s-${job.status}">${job.status}</span>
+            </div>
+            <div class="meta">${esc(job.author || 'unknown author')}${job.series ? ' · ' + esc(job.series) + (job.sequence ? ' ' + esc(job.sequence) : '') : ''}</div>
+            <div class="bar"><div style="width:${percent}%"></div></div>
+            <div class="meta">${job.segments_done}/${job.segments_total} segments · ${facts.join(' · ')}</div>
+            ${job.message ? `<div class="meta">${esc(job.message)}</div>` : ''}
+            ${job.error ? `<div class="err">${esc(job.error)}</div>` : ''}
+            ${job.book_dir ? `<div class="path">${esc(job.book_dir)}</div>` : ''}
+            ${job.files && job.files.length ? `<div class="path">${job.files.map(esc).join(' · ')}</div>` : ''}
+            ${(job.downloads || []).map((d) => `<div><a href="/api/jobs/${job.id}/download?index=${d.index}">download ${esc(d.name)}</a> <span class="meta">${(d.size / 1e6).toFixed(1)} MB</span></div>`).join('')}
+            <div class="row tight" style="margin-top:.6rem">
+              ${['queued', 'running'].includes(job.status) ? `<button class="danger" data-cancel="${job.id}">Cancel</button>` : ''}
+              ${job.mode === 'narrated' ? '' : '<a class="meta" href="https://books.lab.almiraj.xyz" target="_blank">open Audiobookshelf</a>'}
+            </div>
+            ${job.log && job.log.length ? `<details><summary class="meta">log</summary><pre>${esc(job.log.join('\n'))}</pre></details>` : ''}
+          </div>`
+      }
+
+      function esc (value) {
+        return String(value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+      }
+
+      async function draw () {
+        try {
+          const data = await j('/api/jobs')
+          $('jobs').innerHTML = data.jobs.map(jobCard).join('') ||
+            '<div class="card meta">No jobs yet.</div>'
+          document.querySelectorAll('[data-cancel]').forEach((button) =>
+            button.addEventListener('click', async () => {
+              button.disabled = true
+              await fetch(`/api/jobs/${button.dataset.cancel}/cancel`, { method: 'POST' })
+              draw()
+            })
+          )
+        } catch (error) {
+          $('jobs').innerHTML = `<div class="card err">${esc(error.message)}</div>`
+        }
+      }
+
+      health()
+      voices()
+      draw()
+      setInterval(draw, 2000)
+      setInterval(health, 15000)
+    </script>
+  </body>
+</html>
