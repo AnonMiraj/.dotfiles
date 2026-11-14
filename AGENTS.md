@@ -58,8 +58,21 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
     - `acme.nix` — Let's Encrypt wildcard cert via Cloudflare DNS-01
     - `config.nix` — Avahi, dnsmasq, `/etc/hosts` split-brain entries
     - `headscale-client.nix` — Tailscale client + `my.lan.subnet` subnet router
+    - `audiobook-maker.nix` + `audiobook-maker/` (`app.py`, `index.html`) —
+      EPUB → Kokoro TTS, two output modes: `.m4b` with chapter marks published
+      into the Audiobookshelf library layout, or a narrated EPUB (EPUB 3 Media
+      Overlays, sentence-synced read-along) handed back as a download. The
+      second mode shells out to the spantrack checkout at
+      `~/Downloads/audiobook/spantrack/.venv/bin/spantrack` (`SPANTRACK_BIN`),
+      which is user state, not a Nix package, and it needs the path override
+      because that checkout defaults to a `kokoro.niro.lan` URL that does not
+      exist here. Subprocesses get ffmpeg prepended to PATH, since systemd's
+      PATH has no Nix store entries. Replaced the old `epub_to_audiobook`
+      container (see `containers.nix`). NOTE: Nix flakes do not see untracked
+      files, so new modules must be `git add`ed before a rebuild picks them up.
     - `containers.nix` — docker containers
-    - `services.nix` — NixOS service enablement
+    - `services.nix` — NixOS service enablement (Audiobookshelf: `books.<lan>`,
+      13378, library `/mnt/media/audiobooks`, series read from folder layout)
     - `suwayomi-server` (in `services.nix`) — manga server running the Mihon
       extensions, `suwayomi.<lan>`, 4567 loopback. Its Local source root is
       `/mnt/media/Manga/Eng` (Local source takes exactly one root, upstream
@@ -253,4 +266,28 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 - Deploy recipe + what's running: see README.md and `../Documents/servernetcup/todo.txt`.
 - Off-box backup: `modules/backup.nix` on `niro` pulls VPS data
   (`/etc/nixos`, 3x-ui, caddy, headscale, beszel) to `/mnt/media/backups/almiraj` daily.
+
+- VPN egress: netcup's IP (`152.53.81.54`) is a datacenter ASN, so
+  Cloudflare challenges every site reached through the VPN. The panel's Xray
+  config (`xrayTemplateConfig` row in `/var/lib/3x-ui/db/x-ui.db`, **not**
+  Nix) has a `warp` WireGuard outbound, `routing.domainStrategy =
+  "IPOnDemand"`, and rules in this order: api, block `geoip:private`, block
+  bittorrent, `ip: ["geoip:cloudflare"]` → `warp`, then a `geosite:`
+  fallback list → `warp` (`openai`, `anthropic`, `perplexity`,
+  `google-gemini`, `twitter`, `reddit`, `discord`, `cloudflare`, `patreon`,
+  `medium`, `shopify`, `github`, `stackexchange`). The IP rule catches **every**
+  CF-proxied site, listed or not; anything not resolving to a Cloudflare IP
+  stays on `direct` (the VPS IP), so non-CF sites, streaming and
+  picky services keep the datacenter IP.
+  Because IPOnDemand makes Xray resolve names for the IP rule, a CF-proxied
+  site whose DNS answer is a non-CF IP still goes direct; that is what the
+  geosite fallback list is for. Add direct overrides *above* the CF rule
+  (panel → Xray → Routing) when WARP breaks a site.
+  Keys came from `wgcf register --accept-tos && wgcf generate` and are
+  archived at `/var/lib/3x-ui/warp-account.toml` (plus `warp-profile.conf`);
+  pre-change DB backups: `x-ui.db.bak-2026-11-02`, `x-ui.db.bak-cfip`.
+  Verify egress through the VPN: `https://www.chess.com/cdn-cgi/trace` must
+  report a Cloudflare IP while `https://ipinfo.io/ip` must report the VPS IP.
+  Refreshing the WARP account (`wgcf update` / `generate`) means rewriting
+  the `warp` outbound in the panel config.
 
