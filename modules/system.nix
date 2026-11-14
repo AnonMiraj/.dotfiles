@@ -50,7 +50,7 @@
   users.users.nir = {
     isNormalUser = true;
     description = "nir";
-    extraGroups = ["networkmanager" "wheel" "docker" "i2c" "input" "audio"];
+    extraGroups = ["networkmanager" "wheel" "docker" "i2c" "input" "audio" "gamemode"];
     shell = pkgs.fish;
     packages = with pkgs; [
     ];
@@ -58,6 +58,11 @@
     # at boot so the session daemon is up before the first login.
     linger = true;
   };
+
+  # Let the gamemode group drive the privileged CPU governor/procsys helpers
+  # without a pkexec prompt. The module creates the group but does not install
+  # this rule.
+  environment.etc."polkit-1/rules.d/49-gamemode.rules".source = "${pkgs.gamemode}/share/polkit-1/rules.d/gamemode.rules";
   programs.nix-ld.enable = true;
   virtualisation.docker.daemon.settings.features.cdi = true;
   hardware.nvidia-container-toolkit.enable = true;
