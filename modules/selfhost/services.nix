@@ -23,7 +23,13 @@ in {
     serviceConfig = {
       User = "nir";
       Group = "users";
-      ExecStart = "${pkgs.glances.overridePythonAttrs (oldAttrs: {doCheck = false;})}/bin/glances -w --port 3001 --bind 127.0.0.1";
+      # Glances 4.5.7 depends on python-jose, which nixpkgs now marks insecure
+      # (CVE-2026-120459). JWT auth is optional and this instance runs without
+      # --password, so drop the dependency; glances falls back cleanly.
+      ExecStart = "${pkgs.glances.overridePythonAttrs (oldAttrs: {
+        doCheck = false;
+        dependencies = builtins.filter (p: p.pname != "python-jose") oldAttrs.dependencies;
+      })}/bin/glances -w --port 3001 --bind 127.0.0.1";
       Restart = "on-failure";
       RestartSec = "5s";
     };
@@ -70,6 +76,19 @@ in {
     enable = true;
     openFirewall = true;
   };
+
+  # TEMPORARY password recovery — delete this block once the new password is
+  # set. Prowlarr has no reset command, and the official recovery procedure
+  # (Servarr wiki, "Help I have locked myself out") is to remove the
+  # AuthenticationMethod line from config.xml: on the next start Prowlarr
+  # serves the UI unauthenticated and asks for a new password and method.
+  #
+  # It must be removed again afterwards: left in place it would strip the
+  # authentication setting on every restart, permanently disabling login.
+  systemd.services.prowlarr.preStart = ''
+    ${pkgs.gnused}/bin/sed -i -E 's#\s*<AuthenticationMethod>[^<]*</AuthenticationMethod>##' \
+      /var/lib/prowlarr/config.xml
+  '';
 
   services.bazarr = {
     enable = true;
@@ -123,6 +142,19 @@ in {
   };
   systemd.services.jellyfin.after = ["mnt-media.mount"];
   systemd.services.jellyfin.wants = ["mnt-media.mount"];
+
+  # Audiobookshelf — audiobooks and podcasts. Library lives on the media
+  # disk (/mnt/media/audiobooks), so it runs as nir:users to read it.
+  # 13378 (the upstream Docker port) because 8000 is taken on this host.
+  services.audiobookshelf = {
+    enable = true;
+    host = "127.0.0.1";
+    port = 13378;
+    user = "nir";
+    group = "users";
+  };
+  systemd.services.audiobookshelf.after = ["mnt-media.mount"];
+  systemd.services.audiobookshelf.wants = ["mnt-media.mount"];
 
   # Sunshine (game streaming)
   services.sunshine = {

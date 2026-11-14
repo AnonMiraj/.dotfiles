@@ -129,6 +129,18 @@ in {
           MODEL_AUTO_UNLOAD_TIMEOUT_SECONDS = "900";
         };
       };
+
+      # The EPUB -> audiobook UI used to be p0n1's Gradio container here. It was
+      # replaced by the `audiobook-maker` systemd service (see
+      # modules/selfhost/audiobook-maker.nix), which drives Kokoro directly and
+      # writes finished .m4b files into the Audiobookshelf library layout.
+
+      # Shelfarr was tried here and removed: its library-folder templates did
+      # not land the downloaded books in a shape Audiobookshelf could read as
+      # series, and hand-organising the folders turned out to be simpler than
+      # teaching a request manager the naming rules. State lived in
+      # /var/lib/shelfarr.
+
       flaresolverr = {
         image = "ghcr.io/flaresolverr/flaresolverr:latest";
         ports = ["8191:8191"];
@@ -229,8 +241,7 @@ in {
     };
   };
 
-  # Bind-mount sources must exist before Docker creates them as root, and the
-  # Rails containers run as UID 1000 — which is `nir` on this host.
+  # Bind-mount sources must exist before Docker creates them as root.
   systemd.tmpfiles.rules = [
     "d ${memeRoot} 0755 1000 1000 -"
     "d ${memeRoot}/direct-uploads 0755 1000 1000 -"
