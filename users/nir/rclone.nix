@@ -6,6 +6,8 @@
 }: let
   localPort = 18091;
   remotePort = 8091;
+  # ConnectTimeout matters: ServerAlive* only applies after connect. A hung
+  # ProxyCommand/nc leaves ssh alive with no listener and systemd never restarts it.
   vps = "admin@ssh.almiraj.xyz";
   mountPoint = "${config.home.homeDirectory}/vps";
   # Hiddify mixed SOCKS/HTTP proxy. The PS zero-rating only applies to bytes
@@ -31,7 +33,7 @@ in {
       Description = "ssh local forward to the almiraj rclone WebDAV server";
     };
     Service = {
-      ExecStart = "${pkgs.openssh}/bin/ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -o \"ProxyCommand=${pkgs.netcat-openbsd}/bin/nc -X 5 -x 127.0.0.1:${toString hiddifyMixedPort} %%h %%p\" -i %h/.ssh/id_ed25519 -L 127.0.0.1:${toString localPort}:127.0.0.1:${toString remotePort} ${vps}";
+      ExecStart = "${pkgs.openssh}/bin/ssh -N -o BatchMode=yes -o ConnectTimeout=20 -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -o \"ProxyCommand=${pkgs.netcat-openbsd}/bin/nc -X 5 -x 127.0.0.1:${toString hiddifyMixedPort} %%h %%p\" -i %h/.ssh/id_ed25519 -L 127.0.0.1:${toString localPort}:127.0.0.1:${toString remotePort} ${vps}";
       Restart = "always";
       RestartSec = "5s";
     };

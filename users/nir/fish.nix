@@ -1,4 +1,4 @@
-{...}: {
+{pkgs, ...}: {
   programs.fish = {
     enable = true;
     preferAbbrs = true;
@@ -79,12 +79,39 @@
       rget = {
         wraps = "rclone";
         body = ''
+          set -l src
+          if test (count $argv) -eq 0
+            set -l remotes (rclone listremotes)
+            if test (count $remotes) -eq 0
+              echo 'rget: no rclone remotes configured' >&2
+              return 1
+            end
+
+            set -l dirs
+            for remote in $remotes
+              set -a dirs (rclone lsf $remote --dirs-only -R 2>/dev/null | string replace -r '^' $remote)
+            end
+
+            if test (count $dirs) -eq 0
+              echo 'rget: no remote directories found' >&2
+              return 1
+            end
+
+            set src (printf '%s\n' $dirs | fzf --height=60% --reverse --prompt='rget > ')
+            or return 0
+            if test -z "$src"
+              return 0
+            end
+          else
+            set src $argv[1]
+          end
+
           # Remove the trailing slash if autocomplete added one
-          set clean_src (string replace -r '/$' "" $argv[1])
+          set clean_src (string replace -r '/$' "" $src)
           # Split by the colon to remove the remote name (almiraj:)
           set dest (string split -m 1 ':' $clean_src)[-1]
 
-          rclone sync $argv[1] "./$dest" -P
+          rclone sync "$src" "./$dest" -P
         '';
       };
     };
@@ -130,4 +157,11 @@
       fish_vi_key_bindings
     '';
   };
+
+  # rclone's fish completion script is not shipped by nixpkgs. Without it
+  # only man-page completions exist, so remote paths (rget almiraj:...) and
+  # `__complete` never complete. Generate it from the installed rclone.
+  xdg.configFile."fish/completions/rclone.fish".source = pkgs.runCommand "rclone-fish-completion" {} ''
+    ${pkgs.rclone}/bin/rclone completion fish $out
+  '';
 }
