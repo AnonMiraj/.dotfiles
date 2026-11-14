@@ -12,8 +12,8 @@
       src = fetchFromGitHub {
         owner = "AminurAlam";
         repo = "yazi-plugins";
-        rev = "9997d5ba641314a83ed225a73c0293bd013e1bfc";
-        hash = "sha256-KDH3Ix8ymqDtxH31NnlVeceaLn8MZy1OSDFLrHbn+IM=";
+        rev = "28eea47c4c9fefb73fc8d80b5c63f1b301afbf0c";
+        hash = "sha256-KqoM4hi/VUq3BLs2MFBLhbvHgvntooYsjnYA+3DatVM=";
       };
     }
     ''
@@ -73,19 +73,25 @@ in {
           hash_filesize_limit = 150;
           relative_time = true;
           time_format = "%Y-%m-%d %H:%M";
-          show_compression = "size";
+          show_compression = true;
         };
         plugins_section = {
           enable = true;
         };
         style = {
-          section = "green";
-          key = "reset";
-          value = "blue";
-          colorize_metadata = true;
-          height = 20;
-          width = 60;
-          key_length = 15;
+          color = {
+            metadata = true;
+            title = "green";
+            key = "reset";
+            value = "blue";
+            selected = "blue";
+          };
+          size = {
+            auto_resize = false;
+            height = 20;
+            width = 60;
+          };
+          max_key_length = 15;
         };
       };
     };
@@ -113,8 +119,8 @@ in {
         pname = "pref-by-location";
         owner = "boydaihungst";
         repo = "pref-by-location.yazi";
-        rev = "0248cfe9737fccfdc11bac485f7a19c440e53e46";
-        hash = "sha256-POC/a1DfOsYCctI43611wCqsFxGNu11tfcdFj+Nlx5E=";
+        rev = "919b2d0f23c61943dce74b38f23af75fde3f4828";
+        hash = "sha256-RxwX8UH025AsN5NlcPyJ8neake40F7iRRC/zeL0AD9k=";
       };
       setup = true;
       settings = {
@@ -143,8 +149,8 @@ in {
         pname = "what-size";
         owner = "pirafrank";
         repo = "what-size.yazi";
-        rev = "ec94d9a8496241d91dcfb2a864214871c326ddc5";
-        hash = "sha256-slM9qypEy8A4l3KodE7bmyixA+1c4X7hgoGcQP7R25k=";
+        rev = "1cb456f8c428a393a65708b45b8c56404d52f326";
+        hash = "sha256-lhanC44L4haM7cgqCOhfxk0Rpi/FueBgIdXDiXuzevc=";
       };
     };
 
@@ -163,8 +169,8 @@ in {
         pname = "ucp";
         owner = "simla33";
         repo = "ucp.yazi";
-        rev = "79043fbbfd39b7b9ae0142d11b315272dd90d33b";
-        hash = "sha256-oL3fss8/U6IH2y5B/YdK17h4LvN4XsPypmC+yzJBMnE=";
+        rev = "5ef8203d9d061f57b444b2c031f3b6172b060a03";
+        hash = "sha256-G6PiS+srbxNu30Vz9Q1k3thfuQySMuNpdtmwgf6CjQc=";
       };
     };
 
@@ -180,13 +186,22 @@ in {
     };
 
     "fuzzy-search" = {
-      package = fetchPlugin {
-        pname = "fuzzy-search";
-        owner = "onelocked";
-        repo = "fuzzy-search.yazi";
-        rev = "7be2437b45be1da9b3be0ed2f244709c9b9be242";
-        hash = "sha256-vW6o5vbYXr++cFAcyvl7E2tYHQMV5lGK2rEOG5iiRPg=";
-      };
+      # Upstream zoxide parser uses `$NF`, which truncates any path containing
+      # spaces to its last word. The patch splits the score off `$0` instead.
+      package =
+        runCommand "fuzzy-search" {
+          src = fetchFromGitHub {
+            owner = "onelocked";
+            repo = "fuzzy-search.yazi";
+            rev = "7be2437b45be1da9b3be0ed2f244709c9b9be242";
+            hash = "sha256-vW6o5vbYXr++cFAcyvl7E2tYHQMV5lGK2rEOG5iiRPg=";
+          };
+          nativeBuildInputs = [pkgs.patch];
+        } ''
+          cp -r $src $out
+          chmod -R u+w $out
+          patch -p1 -d $out < ${./fuzzy-search-zoxide.patch}
+        '';
     };
 
     fr = {
