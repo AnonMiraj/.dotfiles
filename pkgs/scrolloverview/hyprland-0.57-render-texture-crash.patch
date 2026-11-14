@@ -1,0 +1,94 @@
+--- a/Window.cpp
++++ b/Window.cpp
+@@ -88,35 +88,38 @@
+     }
+ };
+ 
+-thread_local const SDecorationTransform* decorationTransform = nullptr;
++// Pass elements can be drawn after decoration->draw() returns. Never keep a
++// pointer to renderOverviewHyprbarDecoration's stack-local transform here.
++thread_local SDecorationTransform decorationTransform{};
++thread_local bool hasDecorationTransform = false;
+ 
+ // Transform the decoration's finished, pixel-aligned layout exactly once.
+ // Nested renderer calls (including blur and its UVs) already use destination
+ // coordinates and must go through the native renderer without another transform.
+ template <typename Data, typename Paint>
+ void drawDecoration(Render::CRenderContext& ctx, const CBox& box, Data data, Paint paint) {
+-    const auto transform = decorationTransform;
+-    if (!transform || transform->context != &ctx) {
++    if (!hasDecorationTransform || decorationTransform.context != &ctx) {
+         paint(box, data);
+         return;
+     }
+-    decorationTransform = nullptr;
+-    auto restore = Hyprutils::Utils::CScopeGuard([&] { decorationTransform = transform; });
+-    data.round = sc<int>(std::round(data.round * transform->scale));
++    const auto transform = decorationTransform;
++    hasDecorationTransform = false;
++    auto restore = Hyprutils::Utils::CScopeGuard([&] { hasDecorationTransform = true; });
++    data.round = sc<int>(std::round(data.round * transform.scale));
+     if constexpr (requires { data.blurPatternBox; }) {
+         if (data.blurPatternBox)
+-            data.blurPatternBox = transform->box(*data.blurPatternBox);
++            data.blurPatternBox = transform.box(*data.blurPatternBox);
+     }
+     if constexpr (requires { data.clipRegion; }) {
+         if (!data.clipRegion.empty())
+-            data.clipRegion = transform->region(data.clipRegion);
++            data.clipRegion = transform.region(data.clipRegion);
+     }
+     CRegion damage;
+     if (data.damage) {
+-        damage = transform->region(*data.damage);
++        damage = transform.region(*data.damage);
+         data.damage = &damage;
+     }
+-    paint(transform->box(box), data);
++    paint(transform.box(box), data);
+ }
+ 
+ void renderDecorationRect(GLRenderer* self, Render::CRenderContext& ctx, const CBox& box, const CHyprColor& color, RectData data) {
+@@ -133,12 +136,11 @@
+ 
+ void scissorDecoration(GLRenderer* self, Render::CRenderContext& ctx, const CBox& box, bool transformOutput) {
+     const auto original = reinterpret_cast<ScissorFn>(scissorHook->m_original);
+-    const auto transform = decorationTransform;
+-    if (!transform || transform->context != &ctx) {
++    if (!hasDecorationTransform || decorationTransform.context != &ctx) {
+         original(self, ctx, box, transformOutput);
+         return;
+     }
+-    auto target = transform->box(box);
++    auto target = decorationTransform.box(box);
+     // Scissors are integral; round outwards without snapping the painted boxes.
+     target = CBox{std::floor(target.x), std::floor(target.y),
+                   std::ceil(target.x + target.width) - std::floor(target.x),
+@@ -569,9 +571,18 @@
+     ctx.m_data.clipBox = {};
+     ctx.m_data.noSimplify = true; // The decoration reports bounds in native coordinates.
+     const SDecorationTransform transform{&ctx, metrics.renderScale, nativeBounds, windowBox};
+-    const auto previous = std::exchange(decorationTransform, &transform);
+-    auto restoreTransform = Hyprutils::Utils::CScopeGuard([&] { decorationTransform = previous; });
++    const auto previous = decorationTransform;
++    const auto wasActive = hasDecorationTransform;
++    decorationTransform = transform;
++    hasDecorationTransform = true;
++    auto restoreTransform = Hyprutils::Utils::CScopeGuard([&] {
++        decorationTransform = previous;
++        hasDecorationTransform = wasActive;
++    });
+     decoration->draw(ctx, monitor, presentation.alpha * presentation.fadeAlpha, presentation);
++    // Pass callbacks may run after this stack frame. Retain only the copied
++    // transform; subsequent render hooks must not apply it to unrelated passes.
++    hasDecorationTransform = false;
+     OverviewRender::flushPass(ctx, monitor);
+ }
+ 
+@@ -931,7 +942,6 @@
+             throw std::runtime_error(std::string{"[scrolloverview] Failed enabling decoration hook: "} + name);
+     };
+     install(rectHook, "renderRect", "Render::GL::CHyprOpenGLImpl::renderRect(", reinterpret_cast<void*>(renderDecorationRect));
+-    install(textureHook, "renderTexture", "Render::GL::CHyprOpenGLImpl::renderTexture(", reinterpret_cast<void*>(renderDecorationTexture));
+     install(scissorHook, "scissor", "Render::GL::CHyprOpenGLImpl::scissor(Render::CRenderContext&, Hyprutils::Math::CBox const&, bool)",
+             reinterpret_cast<void*>(scissorDecoration));
