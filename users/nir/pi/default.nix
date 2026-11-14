@@ -9,11 +9,11 @@
     pname = "pi-hashline-edit";
     version = "0.6.0";
 
-    src = pkgs.fetchFromGitHub {
-      owner = "RimuruW";
-      repo = "pi-hashline-edit";
-      rev = "v${version}";
-      hash = "sha256-ylpq7+rXDk2+c0Lvd73D1rkJ6onHo+1QiCiEbFA8MKY=";
+    # The upstream GitHub repo is gone (404), so fetch the published npm
+    # tarball instead. Its gitHead is 259fcbf, the v0.6.0 release commit.
+    src = pkgs.fetchurl {
+      url = "https://registry.npmjs.org/pi-hashline-edit/-/pi-hashline-edit-${version}.tgz";
+      hash = "sha256-aWup7F1P4FWE54waSA3y+gnLr73+zDn+t+voD8L5Xus=";
     };
 
     postPatch = ''
