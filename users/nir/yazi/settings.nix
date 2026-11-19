@@ -324,6 +324,11 @@
         }
       ];
       prepend_preloaders = [
+        # Large PDFs can repeatedly consume CPU while their previews are cached.
+        {
+          mime = "application/pdf";
+          run = "noop";
+        }
         {
           url = "*.typ";
           run = "preview-typst";
