@@ -39,29 +39,17 @@
       exec ${pkgs.systemd}/bin/systemctl suspend
     fi
 
-    echo "battery-suspend: AC lost, suspending ${cfg.suspendMode} for ${toString cfg.checkInterval}s" \
-      | ${pkgs.systemd}/bin/systemd-cat -t battery-suspend
-
-    exec ${pkgs.util-linux}/bin/rtcwake -m ${cfg.suspendMode} -s ${toString cfg.checkInterval}
-  '';
-
-  resumeScript = pkgs.writeShellScript "battery-resume" ''
-    set -euo pipefail
-
-    if [ "$(${hasACOnline})" = "1" ]; then
-      echo "battery-suspend: AC restored, staying awake" \
+    # rtcwake suspends directly through sysfs, bypassing systemd resume hooks.
+    # Keep the AC check in this process so every RTC wake repeats the cycle.
+    while [ "$(${hasACOnline})" != "1" ]; do
+      echo "battery-suspend: AC absent, suspending ${cfg.suspendMode} for ${toString cfg.checkInterval}s" \
         | ${pkgs.systemd}/bin/systemd-cat -t battery-suspend
-      exit 0
-    fi
 
-    echo "battery-suspend: still on battery, re-suspending" \
+      ${pkgs.util-linux}/bin/rtcwake -m ${cfg.suspendMode} -s ${toString cfg.checkInterval}
+    done
+
+    echo "battery-suspend: AC restored, staying awake" \
       | ${pkgs.systemd}/bin/systemd-cat -t battery-suspend
-
-    if [ ! -f /sys/class/rtc/rtc0/wakealarm ]; then
-      exec ${pkgs.systemd}/bin/systemctl suspend
-    fi
-
-    exec ${pkgs.util-linux}/bin/rtcwake -m ${cfg.suspendMode} -s ${toString cfg.checkInterval}
   '';
 in {
   options.my.batterySuspend = {
@@ -111,11 +99,6 @@ in {
     # Trigger when AC unplugged
     services.udev.extraRules = ''
       SUBSYSTEM=="power_supply", ATTR{online}=="0", RUN+="${pkgs.systemd}/bin/systemctl --no-block start battery-suspend"
-    '';
-
-    # Check on every resume/wake
-    powerManagement.resumeCommands = ''
-      ${resumeScript}
     '';
   };
 }
