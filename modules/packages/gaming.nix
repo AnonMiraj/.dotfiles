@@ -5,6 +5,7 @@
     mangohud
     umu-launcher
     protonup-rs
+    r2modman
     wine
     steam
   ];
