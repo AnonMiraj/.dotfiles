@@ -56,6 +56,7 @@
         my.server.runner.enable = true;
         my.server."3x-ui".enable = true;
         my.server.headscale.enable = true;
+        my.server.terraria.enable = true;
         my.server.cashflow.enable = true;
         my.server.qbittorrent = {
           enable = true;
