@@ -10,6 +10,7 @@
     gh
 
     # Coding agents
+    chatgpt
     opencode
     tuicr
     claude-code
