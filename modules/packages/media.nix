@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  inputs,
+  ...
+}: {
   environment.systemPackages = with pkgs; [
     # Subtitle / Japanese media tooling
     ffmpegthumbnailer
@@ -46,6 +50,7 @@
     pandoc
 
     # Audio
+    inputs.tanin.packages.${pkgs.stdenv.hostPlatform.system}.tanin
     cava
     pulsemixer
     mpd

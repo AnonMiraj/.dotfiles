@@ -27,6 +27,7 @@
     clang
     gcc
     zig
+    ocaml
     lld
     lldb
 

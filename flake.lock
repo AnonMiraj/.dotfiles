@@ -782,6 +782,7 @@
         "pi-web": "pi-web",
         "skills-flake": "skills-flake",
         "sops-nix": "sops-nix",
+        "tanin": "tanin",
         "treefmt-nix": "treefmt-nix",
         "vicinae": "vicinae",
         "vicinae-extensions": "vicinae-extensions",
@@ -967,6 +968,26 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tanin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791776417,
+        "narHash": "sha256-ABu2vExiTXaZpsOqDwnbU8SUfNu8IPgzSgxEu8/fi0w=",
+        "owner": "AnonMiraj",
+        "repo": "Tanin",
+        "rev": "199551f2c2659a33582f662ea893e7a446c9079e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "AnonMiraj",
+        "repo": "Tanin",
         "type": "github"
       }
     },

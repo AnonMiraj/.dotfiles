@@ -166,6 +166,11 @@
         inputs.nixpkgs.follows = "nixpkgs";
       };
 
+      tanin = {
+        url = "github:AnonMiraj/Tanin";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+
       # Private app repo (not a flake), built by pkgs/cashflow. Fetched over
       # ssh: this desktop uses its normal key, while CI and the VPS use the
       # read-only automation key from secrets (see nix/hosts/*/default.nix).
