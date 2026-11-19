@@ -71,8 +71,8 @@
   hardware.bluetooth.enable = true;
   hardware.xone.enable = true;
 
-  # Open ports in the firewall.
-  networking.firewall.allowedTCPPorts = [22 5000 8000 9999];
+  # SSH plus the explicitly requested direct service port.
+  networking.firewall.allowedTCPPorts = [22 5555];
 
   nix.settings = {
     trusted-users = ["root" "nir"];

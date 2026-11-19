@@ -40,9 +40,8 @@ in {
     user = "nir";
     group = "users";
     hostnames = ["paseo.${domain}" "paseo.almiraj.xyz"];
-    listenAddress = "0.0.0.0";
+    listenAddress = "127.0.0.1";
     port = 6767;
-    openFirewall = true;
     environment = {
       PASEO_CORS_ORIGINS = "https://paseo.${domain},http://localhost:6767,http://127.0.0.1:6767,http://paseo.almiraj.xyz";
     };
@@ -68,32 +67,14 @@ in {
 
   services.sonarr = {
     enable = true;
-    openFirewall = true;
     group = "users";
   };
 
-  services.prowlarr = {
-    enable = true;
-    openFirewall = true;
-  };
-
-  # TEMPORARY password recovery — delete this block once the new password is
-  # set. Prowlarr has no reset command, and the official recovery procedure
-  # (Servarr wiki, "Help I have locked myself out") is to remove the
-  # AuthenticationMethod line from config.xml: on the next start Prowlarr
-  # serves the UI unauthenticated and asks for a new password and method.
-  #
-  # It must be removed again afterwards: left in place it would strip the
-  # authentication setting on every restart, permanently disabling login.
-  systemd.services.prowlarr.preStart = ''
-    ${pkgs.gnused}/bin/sed -i -E 's#\s*<AuthenticationMethod>[^<]*</AuthenticationMethod>##' \
-      /var/lib/prowlarr/config.xml
-  '';
+  services.prowlarr.enable = true;
 
   services.bazarr = {
     enable = true;
     listenPort = 6768;
-    openFirewall = true;
     group = "users";
   };
 
@@ -116,7 +97,6 @@ in {
     group = "users";
     home = "/var/lib/transmission";
     openFirewall = true;
-    openRPCPort = true;
     settings = {
       download-dir = "/mnt/media";
       incomplete-dir = "/mnt/media/.incomplete";
@@ -124,7 +104,7 @@ in {
       watch-dir = "/mnt/media/.watch";
       watch-dir-enabled = true;
       rpc-port = 9091;
-      rpc-bind-address = "0.0.0.0";
+      rpc-bind-address = "127.0.0.1";
       rpc-host-whitelist = "torr.${domain}";
       rpc-whitelist = "127.0.0.1,${config.my.lan.subnet}";
       peer-port = 51413;
@@ -137,7 +117,6 @@ in {
   # Jellyfin
   services.jellyfin = {
     enable = true;
-    openFirewall = true;
     user = "nir";
   };
   systemd.services.jellyfin.after = ["mnt-media.mount"];
@@ -169,7 +148,6 @@ in {
   # Aria2 Daemon
   services.aria2 = {
     enable = true;
-    openPorts = true;
     rpcSecretFile = config.sops.secrets."aria2-rpc-secret".path;
     downloadDirPermission = "0775";
     serviceUMask = "0002";
@@ -184,6 +162,20 @@ in {
       rpc-allow-origin-all = true;
     };
   };
+
+  # Keep BitTorrent ingress open, but leave aria2 RPC port 6800 behind Caddy.
+  networking.firewall.allowedTCPPortRanges = [
+    {
+      from = 6881;
+      to = 6999;
+    }
+  ];
+  networking.firewall.allowedUDPPortRanges = [
+    {
+      from = 6881;
+      to = 6999;
+    }
+  ];
   systemd.services.aria2.after = ["mnt-media.mount"];
   systemd.services.aria2.wants = ["mnt-media.mount"];
   users.users.aria2.extraGroups = ["users"];
