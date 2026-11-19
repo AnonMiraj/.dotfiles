@@ -11,6 +11,8 @@
 
   programs.home-manager.enable = true;
 
+  home.packages = [pkgs.codex];
+
   programs.zen-browser = {
     enable = true;
     setAsDefaultBrowser = true;
@@ -93,7 +95,6 @@
 
   imports = [
     inputs.zen-browser.homeModules.beta
-    inputs.noctalia.homeModules.default
     inputs.nvf.homeManagerModules.default
     (inputs.import-tree.filterNot (
         path: let
