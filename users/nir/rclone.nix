@@ -10,11 +10,8 @@
   # ProxyCommand/nc leaves ssh alive with no listener and systemd never restarts it.
   vps = "admin@ssh.almiraj.xyz";
   mountPoint = "${config.home.homeDirectory}/vps";
-  # Hiddify mixed SOCKS/HTTP proxy. The PS zero-rating only applies to bytes
-  # that cross the VLESS/WS tunnel; Hiddify excludes the VPN server IP from the
-  # TUN, so a direct ssh to the VPS is metered. Tunnelling ssh through the
-  # mixed port puts the transfer inside the VLESS tunnel.
-  hiddifyMixedPort = 12334;
+  # A dedicated SOCKS listener keeps SSH inside the VLESS/WS connection.
+  proxyPort = 12335;
 in {
   # Read-only view of the almiraj downloads. The public dl.almiraj.xyz vhost
   # is the browser path (tinyauth); this machine path reaches the VPS loopback
@@ -28,14 +25,26 @@ in {
     vendor = other
   '';
 
+  systemd.user.services.rclone-proxy = {
+    Unit.Description = "SOCKS proxy for the almiraj WebDAV tunnel";
+    Service = {
+      ExecStart = "${pkgs.sing-box}/bin/sing-box run -c /run/secrets/rendered/rclone-sing-box";
+      Restart = "on-failure";
+      RestartSec = "30s";
+    };
+    Install.WantedBy = ["default.target"];
+  };
+
   systemd.user.services.rclone-webdav-tunnel = {
     Unit = {
       Description = "ssh local forward to the almiraj rclone WebDAV server";
+      After = ["rclone-proxy.service"];
+      Requires = ["rclone-proxy.service"];
     };
     Service = {
-      ExecStart = "${pkgs.openssh}/bin/ssh -N -o BatchMode=yes -o ConnectTimeout=20 -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -o \"ProxyCommand=${pkgs.netcat-openbsd}/bin/nc -X 5 -x 127.0.0.1:${toString hiddifyMixedPort} %%h %%p\" -i %h/.ssh/id_ed25519 -L 127.0.0.1:${toString localPort}:127.0.0.1:${toString remotePort} ${vps}";
+      ExecStart = "${pkgs.openssh}/bin/ssh -N -o BatchMode=yes -o ConnectTimeout=20 -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -o \"ProxyCommand=${pkgs.netcat-openbsd}/bin/nc -X 5 -x 127.0.0.1:${toString proxyPort} %%h %%p\" -i %h/.ssh/id_ed25519 -L 127.0.0.1:${toString localPort}:127.0.0.1:${toString remotePort} ${vps}";
       Restart = "always";
-      RestartSec = "5s";
+      RestartSec = "30s";
     };
     Install.WantedBy = ["default.target"];
   };

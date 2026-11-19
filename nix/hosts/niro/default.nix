@@ -79,6 +79,38 @@
             brave-api-key = {
               owner = "nir";
             };
+            rclone-vless-uuid = {};
+          };
+          templates.rclone-sing-box = {
+            owner = "nir";
+            mode = "0400";
+            content = builtins.toJSON {
+              log.level = "warn";
+              inbounds = [
+                {
+                  type = "socks";
+                  listen = "127.0.0.1";
+                  listen_port = 12335;
+                }
+              ];
+              outbounds = [
+                {
+                  type = "vless";
+                  tag = "proxy";
+                  server = "152.53.81.54";
+                  server_port = 80;
+                  uuid = config.sops.placeholder.rclone-vless-uuid;
+                  packet_encoding = "xudp";
+                  transport = {
+                    type = "ws";
+                    path = "/vless";
+                    headers.Host = "playstation.net";
+                    early_data_header_name = "Sec-WebSocket-Protocol";
+                  };
+                }
+              ];
+              route.final = "proxy";
+            };
           };
           # Only the Brave key stays encrypted. The rest of the
           # pi-web-access config is declared here: never open the curator
