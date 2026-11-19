@@ -34,6 +34,13 @@
     experimental-features = ["nix-command" "flakes"];
   };
 
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
+  nix.optimise.automatic = true;
+
   # Docker engine — desktop and VPS both run containers.
   virtualisation.docker.enable = true;
 
