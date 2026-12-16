@@ -1,4 +1,4 @@
-# Monitor layout + named workspace placement (was outputs.nix).
+# Monitor layout. Desktop: Asus DP-3 left, Samsung HDMI-A-1 right.
 {...}: {
   wayland.windowManager.hyprland.settings = {
     monitor = [
@@ -9,10 +9,16 @@
         position = "0x0";
       }
       {
+        output = "DP-3";
+        mode = "preferred";
+        scale = 1;
+        position = "0x0";
+      }
+      {
         output = "HDMI-A-1";
         mode = "2560x1440@144";
         scale = 1;
-        position = "1920x0";
+        position = "auto-right";
       }
     ];
 
