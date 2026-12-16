@@ -1,4 +1,24 @@
 {pkgs, ...}: {
+  environment.systemPackages = [
+    (pkgs.vial.override {
+      appimageTools =
+        pkgs.appimageTools
+        // {
+          # The bundled Qt xcb plugin loads libgpg-error at runtime.
+          wrapType2 = args: pkgs.appimageTools.wrapType2 (args // {extraPkgs = p: [p.libgpg-error];});
+        };
+    })
+  ];
+  services.udev.packages = [
+    (pkgs.writeTextFile {
+      name = "corne-vial-udev";
+      destination = "/etc/udev/rules.d/70-corne-vial.rules";
+      text = ''
+        SUBSYSTEM=="hidraw", ATTRS{idVendor}=="4653", ATTRS{idProduct}=="0004", TAG+="uaccess"
+      '';
+    })
+  ];
+
   programs.kdeconnect.enable = true;
 
   programs.steam = {

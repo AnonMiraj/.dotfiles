@@ -11,7 +11,7 @@
   vps = "admin@ssh.almiraj.xyz";
   mountPoint = "${config.home.homeDirectory}/vps";
   # A dedicated SOCKS listener keeps SSH inside the VLESS/WS connection.
-  proxyPort = 12335;
+  proxyPort = 12345;
 in {
   # Read-only view of the almiraj downloads. The public dl.almiraj.xyz vhost
   # is the browser path (tinyauth); this machine path reaches the VPS loopback

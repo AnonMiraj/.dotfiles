@@ -28,6 +28,10 @@
     gcc
     zig
     ocaml
+    ocamlPackages.utop
+    ocamlPackages.ocaml-lsp
+    ocamlPackages.ocamlformat
+    dune_3
     lld
     lldb
 

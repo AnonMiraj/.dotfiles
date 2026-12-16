@@ -31,7 +31,7 @@
     vicinae
 
     # Dictation
-    hyprwhspr-rs
+    voxtype
     whisper-cpp
 
     # Hardware control

@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process"
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent"
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent"
 
 type DirenvExport = Record<string, string | null>
 
@@ -85,17 +85,17 @@ function applyDirenvExport(raw: string) {
 async function exportDirenv(cwd: string) {
 	const before = snapshotEnv()
 
-	const output = await run(
-		"direnv",
-		["exec", "/", "direnv", "export", "json"],
-		cwd,
-	)
-	applyDirenvExport(output)
+	// Export against Pi's current environment so direnv can also unload
+	// variables when the previous project's environment is still active.
+	const output = await run("direnv", ["export", "json"], cwd)
+	if (output.trim()) {
+		applyDirenvExport(output)
+	}
 
 	const after = snapshotEnv()
 	const diff = diffEnv(before, after)
 	const details = formatInlineDiff(diff)
-	return { method: "exec/export-json" as const, details }
+	return details
 }
 
 export default function (pi: ExtensionAPI) {
@@ -105,10 +105,8 @@ export default function (pi: ExtensionAPI) {
 		}
 
 		try {
-			const result = await exportDirenv(ctx.cwd)
-			const text = result.details
-				? `direnv: ${result.method} ${result.details}`
-				: `direnv: ${result.method} (no changes)`
+			const details = await exportDirenv(ctx.cwd)
+			const text = `direnv: ${details || "(no changes)"}`
 			ctx.ui.notify(text, "info")
 		} catch (error) {
 			const message =
@@ -122,10 +120,8 @@ export default function (pi: ExtensionAPI) {
 			"Export direnv for current cwd and show full one-line env diff",
 		handler: async (_args, ctx) => {
 			try {
-				const result = await exportDirenv(ctx.cwd)
-				const text = result.details
-					? `direnv: ${result.method} ${result.details}`
-					: `direnv: ${result.method} (no changes)`
+				const details = await exportDirenv(ctx.cwd)
+				const text = `direnv: ${details || "(no changes)"}`
 				ctx.ui.notify(text, "success")
 			} catch (error) {
 				const message =

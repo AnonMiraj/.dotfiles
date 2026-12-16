@@ -195,6 +195,10 @@
     # the real keyboard without disabling the device.
     device = [
       {
+        name = "foostan-corne-v4-keyboard";
+        kb_file = "${./corne.xkb}";
+      }
+      {
         name = "gamesir-tegenaria-lite-keyboard";
         enabled = false;
       }

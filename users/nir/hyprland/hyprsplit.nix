@@ -194,6 +194,9 @@ in {
       end
 
       local next_index = index ~= nil and ((index - 1 + step) % #ring) + 1 or (step > 0 and 1 or #ring)
+      -- A new workspace is created on the focused monitor, which may differ
+      -- from the monitor under the pointer when scrolling over an inactive one.
+      hl.dispatch(hl.dsp.focus({ monitor = monitor.name }))
       hl.dispatch(hl.dsp.focus({ workspace = tostring(ring[next_index]) }))
     end
 

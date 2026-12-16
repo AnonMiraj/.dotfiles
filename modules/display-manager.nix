@@ -20,9 +20,8 @@ in {
   # greetd itself sources /etc/profile and ~/.profile before exec'ing the
   # session, so no xsession-wrapper is needed here.
   #
-  # --cmd is only the default session: F3 still lists the real session files
-  # (COSMIC from programs.cosmic, Hyprland) and overrides it, in which case
-  # tuigreet derives XDG_* from the desktop file instead of --env.
+  # F3 lets the user select a session file. For that login, tuigreet derives
+  # XDG_* from the desktop file.
   #
   # Everything cosmetic (clock, user menu, remember, secret masking, power
   # commands) lives in /etc/tuigreet/config.toml below. tuigreet picks that up

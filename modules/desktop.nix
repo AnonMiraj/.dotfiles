@@ -20,14 +20,6 @@
     pulse.enable = true;
   };
 
-  # Desktop: Hyprland (primary) + COSMIC (backup) + greetd/tuigreet (TUI DM,
-  # see modules/display-manager.nix).
-  #
-  # Each of them brings its own XWayland (programs.hyprland.xwayland
-  # and services.desktopManager.cosmic.xwayland both default to true), so
-  # programs.xwayland is not needed here.
-  services.desktopManager.cosmic.enable = true;
-
   programs.hyprland = {
     enable = true;
     # No UWSM: Hyprland >= 0.5x starts hyprland-session.target and
@@ -36,15 +28,7 @@
     # graphical-session.target) therefore starts on its own.
   };
 
-  # Speech-to-text dictation, via hyprwhspr-rs (a single nixpkgs binary). The
-  # Noctalia bar widget goodroot/noctwhspr is kept working on top of it by the
-  # tray-script shim in users/nir/hyprwhspr.nix; upstream only ships that script
-  # inside the heavier Python implementation, which this host does not run.
-  #
-  # hyprwhspr-rs never reads /dev/input, so unlike the Python implementation it
-  # has no hotkey of its own - the compositor binding in
-  # users/nir/hyprland/binds.nix is the only thing that starts a recording.
-  services.hyprwhspr-rs.enable = true;
+  # Dictation is configured in users/nir/hyprwhspr.nix.
 
   # Graphics
   hardware.graphics = {

@@ -1,0 +1,250 @@
+// Corne layer 5 sends Right Alt plus the corresponding physical key.
+// Arabic levels from https://github.com/noureddin/arak/blob/master/ark (basic).
+xkb_keymap {
+    xkb_keycodes { include "evdev+aliases(qwerty)" };
+    xkb_types { include "complete" };
+    xkb_compat { include "complete" };
+    xkb_symbols {
+        include "pc+us+ara:2+inet(evdev)+group(win_space_toggle):1+group(win_space_toggle):2+altwin(menu_win)+capslock(escape)+level3(ralt_switch)"
+        key <SPCE> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ space, space, space, U200C ],
+            symbols[Group2] = [ space, space, space, U200C ]
+        };
+        key <TLDE> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, grave, asciitilde ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, grave, asciitilde ]
+        };
+        key <AE01> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 1, exclam ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 1, exclam ]
+        };
+        key <AE02> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 2, at ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 2, at ]
+        };
+        key <AE03> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 3, numbersign ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 3, numbersign ]
+        };
+        key <AE04> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 4, dollar ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 4, dollar ]
+        };
+        key <AE05> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 5, percent ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 5, percent ]
+        };
+        key <AE06> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 6, asciicircum ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 6, asciicircum ]
+        };
+        key <AE07> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 7, ampersand ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 7, ampersand ]
+        };
+        key <AE08> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 8, asterisk ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 8, asterisk ]
+        };
+        key <AE09> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 9, parenright ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 9, parenright ]
+        };
+        key <AE10> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, 0, parenleft ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, 0, parenleft ]
+        };
+        key <AE11> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, bracketright, braceright ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, bracketright, braceright ]
+        };
+        key <AE12> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, bracketleft, braceleft ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, bracketleft, braceleft ]
+        };
+        key <AD01> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_dad, quotedbl ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_dad, quotedbl ]
+        };
+        key <AD02> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_ain, Arabic_ghain ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_ain, Arabic_ghain ]
+        };
+        key <AD03> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_beh, 0x100067e ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_beh, 0x100067e ]
+        };
+        key <AD04> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_hah, Arabic_fatha ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_hah, Arabic_fatha ]
+        };
+        key <AD05> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_seen, Arabic_fathatan ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_seen, Arabic_fathatan ]
+        };
+        key <AD06> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_khah, Arabic_dammatan ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_khah, Arabic_dammatan ]
+        };
+        key <AD07> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_dal, Arabic_damma ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_dal, Arabic_damma ]
+        };
+        key <AD08> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_hamzaonalef, Arabic_maddaonalef ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_hamzaonalef, Arabic_maddaonalef ]
+        };
+        key <AD09> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_kaf, 0x10006af ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_kaf, 0x10006af ]
+        };
+        key <AD10> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_jeem, 0x1000686 ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_jeem, 0x1000686 ]
+        };
+        key <AD11> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, slash, Arabic_question_mark ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, slash, Arabic_question_mark ]
+        };
+        key <AD12> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, equal, plus ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, equal, plus ]
+        };
+        key <AC01> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_ha, Arabic_semicolon ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_ha, Arabic_semicolon ]
+        };
+        key <AC02> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_yeh, guillemotright ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_yeh, guillemotright ]
+        };
+        key <AC03> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_meem, guillemotleft ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_meem, guillemotleft ]
+        };
+        key <AC04> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_noon, Arabic_sukun ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_noon, Arabic_sukun ]
+        };
+        key <AC05> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_feh, 0x10006a4 ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_feh, 0x10006a4 ]
+        };
+        key <AC06> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_teh, Arabic_theh ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_teh, Arabic_theh ]
+        };
+        key <AC07> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_lam, Arabic_shadda ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_lam, Arabic_shadda ]
+        };
+        key <AC08> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_alef, Arabic_hamza ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_alef, Arabic_hamza ]
+        };
+        key <AC09> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_waw, Arabic_hamzaonwaw ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_waw, Arabic_hamzaonwaw ]
+        };
+        key <AC10> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_ra, greater ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_ra, greater ]
+        };
+        key <AC11> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_hamzaunderalef, less ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_hamzaunderalef, less ]
+        };
+        key <LSGT> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, multiply, division ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, multiply, division ]
+        };
+        key <AB01> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, period, colon ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, period, colon ]
+        };
+        key <AB02> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_comma, Arabic_tatweel ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_comma, Arabic_tatweel ]
+        };
+        key <AB03> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_sheen, underscore ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_sheen, underscore ]
+        };
+        key <AB04> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_qaf, minus ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_qaf, minus ]
+        };
+        key <AB05> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_sad, apostrophe ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_sad, apostrophe ]
+        };
+        key <AB06> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_thal, Arabic_kasratan ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_thal, Arabic_kasratan ]
+        };
+        key <AB07> {
+            type[Group1] = "FOUR_LEVEL_SEMIALPHABETIC", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_tehmarbuta, Arabic_kasra ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_tehmarbuta, Arabic_kasra ]
+        };
+        key <AB08> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_alefmaksura, Arabic_hamzaonyeh ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_alefmaksura, Arabic_hamzaonyeh ]
+        };
+        key <AB09> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_zain, 0x1000698 ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_zain, 0x1000698 ]
+        };
+        key <AB10> {
+            type[Group1] = "FOUR_LEVEL", type[Group2] = "FOUR_LEVEL",
+            symbols[Group1] = [ NoSymbol, NoSymbol, Arabic_tah, Arabic_zah ],
+            symbols[Group2] = [ NoSymbol, NoSymbol, Arabic_tah, Arabic_zah ]
+        };
+    };
+};

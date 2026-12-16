@@ -60,6 +60,7 @@
       # Keybindings: Tabs
       map alt+n          new_tab_with_cwd
       map alt+shift+n    new_tab
+      map ctrl+shift+n   detach_window new-tab
       map alt+r          set_tab_title
       map alt+x          close_tab
       map alt+tab        next_tab

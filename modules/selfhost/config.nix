@@ -8,7 +8,7 @@
   inherit (lib) mapAttrsToList;
   inherit (h) domain domainOf;
 in {
-  networking.firewall.allowedTCPPorts = [80 443];
+  networking.firewall.allowedTCPPorts = [80 443 8096];
   # DNS (53) is not global: only the home subnet and the tailnet may
   # query dnsmasq, so a foreign Wi-Fi cannot use this box as a resolver.
   #

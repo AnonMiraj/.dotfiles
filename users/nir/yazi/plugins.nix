@@ -12,8 +12,8 @@
       src = fetchFromGitHub {
         owner = "AminurAlam";
         repo = "yazi-plugins";
-        rev = "28eea47c4c9fefb73fc8d80b5c63f1b301afbf0c";
-        hash = "sha256-KqoM4hi/VUq3BLs2MFBLhbvHgvntooYsjnYA+3DatVM=";
+        rev = "aebeaa7eec76f7a22e1218b5c4841ab87acd56da";
+        hash = "sha256-iPe0BlQSY9/qnklwL2WyaDh2jCCIDEUREXI9l3h6IAQ=";
       };
     }
     ''
@@ -169,8 +169,8 @@ in {
         pname = "ucp";
         owner = "simla33";
         repo = "ucp.yazi";
-        rev = "5ef8203d9d061f57b444b2c031f3b6172b060a03";
-        hash = "sha256-G6PiS+srbxNu30Vz9Q1k3thfuQySMuNpdtmwgf6CjQc=";
+        rev = "c2e676b9afb68b782243b31b7c9fb2577567fbd8";
+        hash = "sha256-lB5qevKZCAORwM2HUU/yQO3udVAOe3CcjbQuYV4c/f4=";
       };
     };
 

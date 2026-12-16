@@ -65,6 +65,7 @@
     # ports only. Everything else is denied by default.
     environment.etc."headscale/policy.hujson".text = ''
       {
+        "tagOwners": {"tag:terraria-friend": ["terraria-friend@"]},
         "grants": [
           {
             "src": ["autogroup:member"],
@@ -72,9 +73,14 @@
             "ip": ["22", "53", "80", "443", "icmp:*"]
           },
           {
-            "src": ["autogroup:member"],
+            "src": ["anonmiraj@"],
             "dst": ["${config.my.lan.subnet}"],
             "ip": ["22", "53", "80", "443", "icmp:*"]
+          },
+          {
+            "src": ["tag:terraria-friend"],
+            "dst": ["100.64.0.1"],
+            "ip": ["tcp:7777"]
           }
         ]
       }

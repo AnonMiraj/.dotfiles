@@ -62,6 +62,78 @@
 
     # ── Extra plugins (not built into nvf) ───────────────────────
     extraPlugins = {
+      iron = {
+        package = pkgs.vimPlugins.iron-nvim;
+        setup = ''
+          require("iron.core").setup({
+            config = {
+              scratch_repl = true,
+              repl_definition = {
+                ocaml = {
+                  command = { "utop" },
+                  format = function(lines)
+                    local text = table.concat(lines, "\n")
+                    if not text:match(";;%s*$") then text = text .. ";;" end
+                    return { text .. "\r" }
+                  end,
+                },
+              },
+              repl_open_cmd = "botright 15 split",
+            },
+            keymaps = {
+              toggle_repl = "<leader>uo",
+              visual_send = "<leader>us",
+              send_line = "<leader>ul",
+            },
+          })
+          vim.keymap.set("n", "<leader>uf", function()
+            vim.cmd("update")
+            local path = vim.api.nvim_buf_get_name(0)
+            if path == "" then return end
+            if vim.bo.filetype ~= "ocaml" then
+              vim.notify("Open an OCaml file first", vim.log.levels.WARN)
+              return
+            end
+            local iron = require("iron.core")
+            local state = require("iron.state")
+            local lowlevel = require("iron.lowlevel")
+            local meta
+            if lowlevel.repl_exists(state.get_repl("ocaml")) then
+              meta = iron.repl_restart()
+            else
+              meta = iron.repl_for("ocaml")
+            end
+            local attempts = 0
+            local function load_when_ready()
+              if not lowlevel.repl_exists(meta) then
+                vim.notify("UTop exited before it was ready", vim.log.levels.ERROR)
+                return
+              end
+              local lines = vim.api.nvim_buf_get_lines(meta.bufnr, 0, -1, false)
+              for _, line in ipairs(lines) do
+                if line:match("utop %[%d+%]:%s*$") or line:match("utop #%s*$") then
+                  iron.send("ocaml", "#use " .. string.format("%q", path) .. ";;")
+                  return
+                end
+              end
+              attempts = attempts + 1
+              if attempts < 100 then
+                vim.defer_fn(load_when_ready, 100)
+              else
+                vim.notify("Timed out waiting for the UTop prompt", vim.log.levels.ERROR)
+              end
+            end
+            vim.defer_fn(load_when_ready, 100)
+          end, { desc = "Load current OCaml file in UTop" })
+        '';
+      };
+      ocaml = {
+        package = pkgs.vimPlugins.ocaml-nvim;
+        setup = ''
+          require("ocaml").setup()
+        '';
+      };
+
       # alabaster.nvim — default theme
       alabaster = {
         package = pkgs.vimPlugins.alabaster-nvim;
@@ -231,6 +303,18 @@
 
     # ── Extra lua config (DAG entries) ────────────────────────────
     luaConfigRC = {
+      autosave = ''
+        vim.api.nvim_create_autocmd({ "InsertLeave", "FocusLost" }, {
+          callback = function(args)
+            local buf = args.buf
+            if vim.bo[buf].buftype == "" and vim.bo[buf].modified
+              and vim.bo[buf].modifiable and not vim.bo[buf].readonly
+              and vim.api.nvim_buf_get_name(buf) ~= "" then
+              vim.api.nvim_buf_call(buf, function() vim.cmd("update") end)
+            end
+          end,
+        })
+      '';
       # hlslens — keymaps for search highlight
       hlslens-mappings = ''
         local kopts = { noremap = true, silent = true }

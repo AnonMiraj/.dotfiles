@@ -147,12 +147,21 @@ in {
       (exec "SUPER + F2" "~/.config/hypr/scripts/phoneMirror")
       (exec "SUPER + F3" "kitty -e pulsemixer")
       (exec "SUPER + F4" "kitty -e tremc")
+      # Corne Adjust layer: Hyper plus physical number keys.
+      (exec "SUPER + CTRL + ALT + SHIFT + code:10" "~/.config/hypr/scripts/kitty-sessions.sh")
+      (exec "SUPER + CTRL + ALT + SHIFT + code:11" "~/.config/hypr/scripts/phoneMirror")
+      (exec "SUPER + CTRL + ALT + SHIFT + code:12" "kitty -e pulsemixer")
+      (exec "SUPER + CTRL + ALT + SHIFT + code:13" "kitty -e tremc")
 
       # ── Wallpaper & screenshots ──────────────────────────
       (noctalia "SUPER + F8" "panel-toggle wallpaper")
       (noctalia "SUPER + F9" "wallpaper-random")
       (noctalia "SUPER + SHIFT + S" "screenshot-region")
+      (noctalia "SUPER + O" "screenshot-region")
       (noctalia "Print" "screenshot-fullscreen")
+      (noctalia "SUPER + CTRL + ALT + SHIFT + code:14" "panel-toggle wallpaper")
+      (noctalia "SUPER + CTRL + ALT + SHIFT + code:15" "wallpaper-random")
+      (noctalia "SUPER + CTRL + ALT + SHIFT + code:16" "screenshot-region")
 
       # ── Overview ─────────────────────────────────────────
       # submap_universal: the scrolloverview submap swallows normal binds while
@@ -181,11 +190,8 @@ in {
       '')
       (exec "SUPER + D" "vicinae toggle")
       (exec "SUPER + SHIFT + M" "vicinae vicinae://launch/@anonmiraj/vicinae-extension-jellyfin-browser-0/jellyfin-browser")
-      # hyprwhspr-rs has no hotkey of its own - the binary contains no evdev,
-      # grab or /dev/input references - so this bind is the only way to start a
-      # recording, and a compositor-side bind is what its CLI `record` exists
-      # for. Nothing to double-fire: there is no second listener on this key.
-      (exec "SUPER + ALT + D" "hyprwhspr-rs record toggle")
+      # Voxtype's built-in hotkey is disabled; Hyprland owns this binding.
+      (exec "SUPER + ALT + D" "voxtype record toggle")
       (noctalia "SUPER + SHIFT + Q" "panel-toggle session")
       (noctalia "SUPER + b" "bar-toggle")
 

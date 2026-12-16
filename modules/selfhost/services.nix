@@ -193,7 +193,14 @@ in {
   # reachable from the docker bridge and loopback only.
   services.ollama = {
     enable = true;
-    package = pkgs.ollama-cuda;
+    # The current Ollama CUDA build includes nvml.h but nixpkgs does not yet
+    # add the CUDA NVML headers to the compiler's include path.
+    package = pkgs.ollama-cuda.overrideAttrs (old: {
+      buildInputs = (old.buildInputs or []) ++ [pkgs.cudaPackages.cuda_nvml_dev];
+      env = (old.env or {}) // {
+        CUDAFLAGS = "-I${pkgs.cudaPackages.cuda_nvml_dev.dev}/include";
+      };
+    });
     host = "0.0.0.0";
     port = 11434;
     loadModels = ["gemma3:4b"];

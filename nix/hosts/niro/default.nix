@@ -90,7 +90,7 @@
                 {
                   type = "socks";
                   listen = "127.0.0.1";
-                  listen_port = 12335;
+                  listen_port = 12345;
                 }
               ];
               outbounds = [

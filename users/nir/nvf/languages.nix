@@ -12,6 +12,7 @@
       nix.enable = true;
       clang.enable = true;
       rust.enable = true;
+      ocaml.enable = true;
       python.enable = true;
       markdown.enable = true;
       lua.enable = true;
