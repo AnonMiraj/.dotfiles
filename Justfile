@@ -1,6 +1,6 @@
 check:
 	nix flake check --no-build
-	nixos-rebuild build --flake .#niro
+	nixos-rebuild build --flake .#rion
 
 fmt:
 	nix fmt

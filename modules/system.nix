@@ -1,6 +1,6 @@
 # Desktop system-level configuration: host identity, users, networking, hardware
-# and base services. This module is desktop-only — `nix/hosts/niro/default.nix`
-# imports the whole modules/ tree, while almiraj imports only modules/shared.nix
+# and base services. This module is desktop-only — `nix/hosts/rion/default.nix`
+# imports the whole modules/ tree (as does legacy `niro`), while almiraj imports only modules/shared.nix
 # and modules/server/.
 {
   config,

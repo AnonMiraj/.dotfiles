@@ -1,8 +1,8 @@
-# Tailscale client on niro, joined to the self-hosted Headscale server.
+# Tailscale client on rion, joined to the self-hosted Headscale server.
 #
-# niro only advertises my.lan.subnet while it is on the home network, so
+# rion only advertises my.lan.subnet while it is on the home network, so
 # tailnet devices reach the split-brain `*.${config.my.lan.domain}` names
-# when home and cannot be blackholed through niro when it travels.
+# when home and cannot be blackholed through rion when it travels.
 # Headscale hands out the auth key; store it in sops.
 {
   config,

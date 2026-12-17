@@ -5,7 +5,7 @@
   ...
 }: {
   # VPS-only packages (almiraj). GLOBAL set lives in modules/shared.nix;
-  # PC-only (desktop niro) set lives in modules/packages/*.
+  # PC-only (desktop rion) set lives in modules/packages/*.
   environment.systemPackages = with pkgs; [
     vim # quick edit on the server
     btrfs-progs # btrfs subvolume snapshots

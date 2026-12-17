@@ -1,10 +1,10 @@
 # Sync the public, DNS-only A records for the home `*.lab.almiraj.xyz`
 # names with dnscontrol, so phone browsers that bypass dnsmasq (Chrome
-# Secure DNS) still reach Niro on the home network.
+# Secure DNS) still reach rion on the home network.
 #
 # dnscontrol manages the parent Cloudflare zone; NO_PURGE leaves every
 # record that is not listed here untouched. The record list is derived
-# from the Niro Caddy vhosts, so it cannot drift from what Caddy serves.
+# from the rion Caddy vhosts, so it cannot drift from what Caddy serves.
 {
   config,
   lib,

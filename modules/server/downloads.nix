@@ -48,7 +48,7 @@ in {
 
     # Browser-facing WebDAV over TLS, gated by tinyauth like the other
     # private vhosts. The machine-facing path is the loopback port, reached
-    # from niro through an ssh local forward (see users/nir/rclone.nix).
+    # from rion through an ssh local forward (see users/nir/rclone.nix).
     my.publicServices.dl = {
       domain = "dl.almiraj.xyz";
       port = cfg.port;

@@ -1,12 +1,12 @@
 # Headscale — self-hosted Tailscale coordination server.
 #
 # Runs on the VPS behind Caddy at https://headscale.almiraj.xyz. Clients point
-# at that URL (Tailscale apps: "Use an alternate server"). Home `niro` joins
+# at that URL (Tailscale apps: "Use an alternate server"). Home desktop `rion` joins
 # as a subnet router for 192.168.1.0/24, so tailnet devices can reach the
 # split-brain `*.lab.almiraj.xyz` names while off the home LAN.
 #
 # DNS: MagicDNS uses `niro.internal` for tailnet hostnames, global DNS falls
-# back to Cloudflare, and `lab.almiraj.xyz` is split to Niro's dnsmasq
+# back to Cloudflare, and `lab.almiraj.xyz` is split to rion's dnsmasq
 # (192.168.1.6) once the subnet route is approved.
 {
   config,
@@ -61,7 +61,7 @@
     };
 
     # Restrictive default: the phone may reach its own tailnet devices
-    # and the home LAN through the niro subnet router on common service
+    # and the home LAN through the rion subnet router on common service
     # ports only. Everything else is denied by default.
     environment.etc."headscale/policy.hujson".text = ''
       {

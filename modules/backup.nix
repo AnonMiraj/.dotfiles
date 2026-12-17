@@ -48,8 +48,8 @@ in {
     hostNames = ["152.53.81.54"];
     publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFsFucXWaoprZgVs0ACu12SlmrUzsaJXpLFZg8BgYIfH";
   };
-  # Off-box backup: pull critical almiraj VPS data to niro /mnt/media.
-  # This module is imported by the niro host only (VPS imports just
+  # Off-box backup: pull critical almiraj VPS data to rion /mnt/media.
+  # This module is imported by the desktop host only (VPS imports just
   # shared.nix + modules/server/*), so it runs on the desktop pulling FROM the box.
 
   systemd.services.almiraj-vps-backup = {

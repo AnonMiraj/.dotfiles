@@ -233,12 +233,12 @@ NixOS configuration for desktop host `rion` (legacy laptop host `niro`), managed
   Rotate by generating a new key and updating sops before it is needed again.
 - Headscale pushes split DNS `my.lan.domain -> my.lan.address`.
 - FRP and the VPS `home` SSH hop were removed; tailnet access replaces them.
-- Cloudflare DNS-only A records for every Niro Caddy vhost name
+- Cloudflare DNS-only A records for every rion Caddy vhost name
   (`*.lab.almiraj.xyz`) point to `192.168.1.6`, so phone browsers that use
-  public/DoH DNS still reach Niro on the home LAN. Without Tailscale off-LAN
+  public/DoH DNS still reach rion on the home LAN. Without Tailscale off-LAN
   those names resolve to a private IP and time out, which is intended.
   Synced by dnscontrol (`modules/selfhost/dnscontrol.nix`) on every rebuild;
-  the record list comes from the Niro Caddy vhosts and NO_PURGE leaves
+  the record list comes from the rion Caddy vhosts and NO_PURGE leaves
   every other record alone. Preview with `just dns-preview`.
 - NO_PURGE means a *removed* vhost leaves its A record behind (that is how
   `home.lab.almiraj.xyz`, `piweb.` and `status.lab.almiraj.xyz` outlived their

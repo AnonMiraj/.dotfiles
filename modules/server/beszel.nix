@@ -2,7 +2,7 @@
 #
 # Replaces gatus: the hub is the dashboard/alerting UI, and one agent per host
 # reports CPU/memory/disk/network plus systemd unit state (via D-Bus) and
-# Docker container stats. Home agents dial out with a universal token, so niro
+# Docker container stats. Home agents dial out with a universal token, so rion
 # needs no inbound port.
 #
 # The hub stores its state in PocketBase collections under

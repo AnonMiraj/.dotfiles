@@ -1,7 +1,7 @@
 # Shared registry of services exposed publicly on the VPS.
 #
 # Lives outside `modules/server/` so both hosts can read it: `almiraj` uses it
-# to generate Caddy vhosts, `niro` uses it to list the same
+# to generate Caddy vhosts, `rion` uses it to list the same
 # domains on the Glance dashboard at https://lab.almiraj.xyz.
 {lib, ...}: let
   inherit (lib) types mkOption;
