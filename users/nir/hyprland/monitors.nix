@@ -15,8 +15,6 @@
         mode = "2560x1440@144";
         scale = 1;
         position = "auto-right";
-        bitdepth = 10;
-        cm = "hdr";
       }
     ];
 
