@@ -7,8 +7,6 @@
         mode = "preferred";
         scale = 1;
         position = "0x0";
-        bitdepth = 10;
-        cm = "hdr";
       }
       {
         output = "HDMI-A-1";
