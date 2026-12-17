@@ -7,12 +7,16 @@
         mode = "preferred";
         scale = 1;
         position = "0x0";
+        bitdepth = 10;
+        cm = "hdr";
       }
       {
         output = "HDMI-A-1";
         mode = "2560x1440@144";
         scale = 1;
         position = "auto-right";
+        bitdepth = 10;
+        cm = "hdr";
       }
     ];
 
