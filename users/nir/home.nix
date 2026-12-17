@@ -39,6 +39,22 @@
     };
   };
 
+  # Lock once per graphical session start. Noctalia's `started` hook would
+  # lock again whenever the shell itself restarts.
+  systemd.user.services.noctalia-startup-lock = {
+    Unit = {
+      Description = "Lock Noctalia session on graphical session start";
+      PartOf = ["graphical-session.target"];
+      After = ["noctalia.service"];
+    };
+    Service = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${lib.getExe config.programs.noctalia.package} msg session lock";
+    };
+    Install.WantedBy = ["graphical-session.target"];
+  };
+
   # Regenerate age key from SSH: ssh-to-age -private-key -i ~/.ssh/id_ed25519 > ~/.age/key.txt
   home.sessionVariables = {
     GTK_USE_PORTAL = "1";
