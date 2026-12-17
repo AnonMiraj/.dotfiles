@@ -21,7 +21,7 @@
     builtins.attrNames
     (lib.filterAttrs (_: svc: svc.dashboard.enable) config.my.services);
 
-  # VPS board. These checks run from niro, and every Cloudflare-proxied
+  # VPS board. These checks run from the desktop (rion), and every Cloudflare-proxied
   # *.almiraj.xyz name is blackholed on this ISP path, so only the DNS-only
   # records reach the VPS directly. Proxied names keep their public link but
   # check the hub instead, so the dot reflects "is the VPS up", never a false
@@ -175,11 +175,11 @@
     cache = "30s";
     options = {
       glances-url = "http://127.0.0.1:${toString config.my.services.glances.port}";
-      server-name = "niro";
+      server-name = config.networking.hostName;
       show-temperature = "true";
       show-disk-bar = "true";
       show-network = "true";
-      network-interface = "wlp0s20f3";
+      network-interface = "enp6s0";
     };
     template = builtins.readFile ./widgets/glances-stats.html;
   };
@@ -234,11 +234,11 @@
 
   serverStatsWidget = {
     type = "server-stats";
-    title = "niro";
+    title = config.networking.hostName;
     servers = [
       {
         type = "local";
-        name = "niro";
+        name = config.networking.hostName;
         mountpoints = {
           "/" = {};
           "/mnt/media" = {name = "Media";};
@@ -265,7 +265,7 @@
 
   todoWidget = {
     type = "to-do";
-    id = "niro";
+    id = config.networking.hostName;
   };
 
   monitorWidget = {
@@ -322,7 +322,7 @@ in {
       };
 
       branding = {
-        "app-name" = "niro";
+        "app-name" = config.networking.hostName;
         "logo-text" = "N";
       };
 

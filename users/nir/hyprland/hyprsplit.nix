@@ -53,9 +53,9 @@ in {
     })
 
     -- Order matters: the first monitor gets the lowest block. This hands
-    -- underlying ids 1-10 to eDP-1 and 11-20 to HDMI-A-1, which is why window
-    -- rules elsewhere can target "1" and "2" and land on eDP-1.
-    hs.monitor_priority({ "eDP-1", "HDMI-A-1" })
+    -- underlying ids 1-10 to DP-3 and 11-20 to HDMI-A-1, which is why window
+    -- rules elsewhere can target "1" and "2" and land on DP-3.
+    hs.monitor_priority({ "DP-3", "HDMI-A-1" })
 
     -- workspace_rule's default_name only takes effect when a workspace is
     -- CONSTRUCTED (see CWorkspace's constructor), so workspaces that already
@@ -263,7 +263,7 @@ in {
   '';
 
   # Label the reserved ids with kanji numerals so the workspace indicator reads
-  # the same on both monitors. hyprsplit reserves global ids (1-10 for eDP-1,
+  # the same on both monitors. hyprsplit reserves global ids (1-10 for DP-3,
   # 11-20 for HDMI-A-1) but the user-facing numbering is 1..10 per monitor, so
   # each block gets the same ten labels.
   #

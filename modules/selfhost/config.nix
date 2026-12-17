@@ -39,7 +39,7 @@ in {
         "/${domain}/${config.my.lan.address}"
       ];
       # Do not let /etc/hosts influence dnsmasq answers. The local 127.0.0.1
-      # entries below are for Niro itself; LAN clients must get the address=
+      # entries below are for the desktop host itself; LAN clients must get the address=
       # answer (192.168.1.6), not loopback.
       no-hosts = true;
       # DNS-01 lives under the same zone, so dnsmasq would otherwise answer
@@ -81,7 +81,7 @@ in {
     wants = ["network-online.target"];
   };
 
-  # Local-only loopback entries for Niro; dnsmasq ignores /etc/hosts
+  # Local-only loopback entries for the desktop host; dnsmasq ignores /etc/hosts
   # (no-hosts) and serves the address= answer above to everyone else.
   networking.hosts."127.0.0.1" =
     (mapAttrsToList (_: svc: domainOf svc) config.my.services)

@@ -74,13 +74,11 @@ in {
       reboot = "/run/current-system/systemd/bin/systemctl reboot";
       use_setsid = false;
     };
-    # Local console is i915drmfb at 1920x1080 on the laptop panel, so sizing
-    # off eDP-1 reproduces the cell count the console already reports while
-    # keeping the greeter on that panel if the console ever spans both
-    # displays. HDMI-A-1 stays out of sizing on purpose.
+    # Desktop: Asus DP-3 left, Samsung HDMI-A-1 right. Size the greeter off
+    # DP-3 and leave HDMI-A-1 out of layout sizing on purpose.
     outputs = [
       {
-        connector = "eDP-1";
+        connector = "DP-3";
         primary = true;
       }
       {

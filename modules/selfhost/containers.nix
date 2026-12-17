@@ -109,17 +109,13 @@ in {
     backend = "docker";
     containers = {
       kokoro = {
-        # Pinned, not `:latest`: Docker keeps serving a cached tag until it is
-        # told to re-pull, and the auto-unload below only exists from v0.8.2 on.
-        # The cached `:latest` here was v0.2.4 from June 2025, so the model sat
-        # in VRAM forever and the container never released it.
-        image = "ghcr.io/remsky/kokoro-fastapi-gpu:v0.9.0";
+        # Disabled until the AMD dGPU is installed; enable with the rocm image
+        # and a /dev/kfd + /dev/dri passthrough then.
+        autoStart = false;
+        image = "ghcr.io/remsky/kokoro-fastapi-cpu:v0.9.0";
         # Loopback only: Caddy reaches it, nothing else, so 8880 needs no
         # firewall hole.
         ports = ["127.0.0.1:${toString kokoroPort}:8880"];
-        extraOptions = [
-          "--device=nvidia.com/gpu=all"
-        ];
         # Kokoro releases the model from VRAM itself after this many idle seconds
         # and reloads it lazily on the next inference request (torch.cuda
         # empty_cache included), so the container can stay up without holding the
@@ -223,10 +219,7 @@ in {
         # change. Stopping it also frees the ~2.4 GB of VRAM that the ollama
         # vision model needs on a 4 GB card.
         autoStart = false;
-        # CDI, not the deprecated `driver: nvidia` form: this host enables
-        # hardware.nvidia-container-toolkit, which ships CDI and no legacy
-        # nvidia runtime. Same mechanism kokoro uses.
-        extraOptions = ["--device=nvidia.com/gpu=all"];
+        # CPU-only image; no Nvidia/ROCm device passthrough needed.
         volumes = [
           "${memeRoot}/direct-uploads:/app/public/memes/direct-uploads"
           "${memeLibrary}:/app/public/memes/phone:ro"

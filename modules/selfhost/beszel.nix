@@ -39,7 +39,7 @@
       # proxied beszel/status names resolve to CF edges this ISP path drops.
       HUB_URL = "https://hub.almiraj.xyz";
       # Pin the name shown in the hub; otherwise it follows the hostname.
-      SYSTEM_NAME = "niro";
+      SYSTEM_NAME = config.networking.hostName;
       # Hub SSH public key (non-secret). The agent exits without it even when
       # it registers over the WebSocket. Stable per hub data dir (backed up).
       KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICfzry/LKgwtpHR1aS7QMKV82KiHZuNuepQYXJT8pvP3";

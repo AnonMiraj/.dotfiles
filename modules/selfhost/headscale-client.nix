@@ -24,8 +24,9 @@
       ];
     };
 
-    # Track NetworkManager: advertise the home route only on the home
-    # connections, clear it everywhere else.
+    # Track NetworkManager: advertise the home route only while the host
+    # actually owns my.lan.address (home LAN), clear it everywhere else
+    # (e.g. tethered through the laptop on 10.42.0.0/24).
     networking.networkmanager.dispatcherScripts = [
       {
         source = pkgs.writeShellScript "50-tailscale-home-route" ''
@@ -35,7 +36,7 @@
           esac
           # Let NetworkManager finish activating the connection.
           ${pkgs.coreutils}/bin/sleep 3
-          if ${pkgs.networkmanager}/bin/nmcli -t -f NAME connection show --active | ${pkgs.gnugrep}/bin/grep -qxE 'Sigma|Wired connection 1'; then
+          if ${pkgs.iproute2}/bin/ip -4 -o addr show | ${pkgs.gnugrep}/bin/grep -q " ${config.my.lan.address}/"; then
             ${pkgs.tailscale}/bin/tailscale set --advertise-routes=${config.my.lan.subnet} || true
           else
             ${pkgs.tailscale}/bin/tailscale set --advertise-routes= || true

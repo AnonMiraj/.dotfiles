@@ -192,15 +192,10 @@ in {
   # host.docker.internal; the port is not opened in the firewall, so this is
   # reachable from the docker bridge and loopback only.
   services.ollama = {
-    enable = true;
-    # The current Ollama CUDA build includes nvml.h but nixpkgs does not yet
-    # add the CUDA NVML headers to the compiler's include path.
-    package = pkgs.ollama-cuda.overrideAttrs (old: {
-      buildInputs = (old.buildInputs or []) ++ [pkgs.cudaPackages.cuda_nvml_dev];
-      env = (old.env or {}) // {
-        CUDAFLAGS = "-I${pkgs.cudaPackages.cuda_nvml_dev.dev}/include";
-      };
-    });
+    # Disabled until the AMD dGPU is installed; CPU-only run was temporary.
+    enable = false;
+    # CPU build until the AMD dGPU lands; switch to the ROCm/Vulkan variant
+    # once the card is installed and verified.
     host = "0.0.0.0";
     port = 11434;
     loadModels = ["gemma3:4b"];

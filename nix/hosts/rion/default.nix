@@ -3,10 +3,10 @@
   self,
   ...
 }: {
-  flake.nixosConfigurations.niro-amd = self.lib.configs.nixos "x86_64-linux" "niro-amd";
+  flake.nixosConfigurations.rion = self.lib.configs.nixos "x86_64-linux" "rion";
 
   flake.aspects = {aspects, ...}: {
-    niro-amd = {
+    rion = {
       nixos = {
         config,
         lib,
@@ -65,28 +65,39 @@
 
         # Same logical host, new mainboard: keep the existing NVMe layout and
         # the service identity (LAN IP, media disk, secrets, home config).
+        # Use the existing 16.9G swap partition from the old install instead of
+        # the 16G swapfile the laptop still uses.
+        swapDevices = [
+          {
+            device = "/dev/disk/by-uuid/9a24cce1-3265-43e6-9799-12c9ba9748bc";
+          }
+        ];
         fileSystems."/mnt/media" = {
           device = "/dev/disk/by-uuid/1baa8f80-394b-42ac-ae3d-8afea4740ae4";
           fsType = "ext4";
           options = ["nofail"];
         };
 
-        # Integrated AMD graphics. `hardware.graphics` in modules/desktop.nix
+        # Integrated AMD RDNA2 graphics drive the display (and a discrete
+        # AMD GPU once installed). `hardware.graphics` in modules/desktop.nix
         # supplies Mesa/Vulkan and `hardware.enableRedistributableFirmware` in
-        # modules/system.nix supplies amdgpu firmware. The Nvidia/i915 module is
-        # filtered out above, so Xorg/Wayland use amdgpu/modesetting here.
+        # modules/system.nix supplies amdgpu firmware. The Nvidia/i915 module
+        # is filtered out above, so Xorg/Wayland use amdgpu/modesetting here.
         services.xserver.videoDrivers = ["amdgpu"];
 
-        # No Nvidia dGPU yet; the toolkit's assertion requires an Nvidia
-        # driver. Re-enable (and add the GPU module) when a dGPU is installed.
-        hardware.nvidia-container-toolkit.enable = lib.mkForce false;
+        networking.hostName = "rion";
 
-        # Wi-Fi is the laptop's LAN uplink; on the desktop set the actual wired
-        # interface name here after first boot (`ip -br link`). Keeping the
-        # address preserves the Headscale split-DNS / VPS route contract.
+        # Wired RTL8125 NIC (enp6s0) is the LAN uplink. Keeping the address
+        # preserves the Headscale split-DNS / VPS route contract.
+        # Currently sharing internet through the laptop until a long Ethernet
+        # cable arrives; DHCP profile still works for that.
         my.lan = {
           address = "192.168.1.6";
+          interfaces = ["enp6s0"];
         };
+
+        # Desktop: no battery, no AC-loss suspend logic.
+        my.batterySuspend.enable = false;
 
         system.stateVersion = "25.11";
 

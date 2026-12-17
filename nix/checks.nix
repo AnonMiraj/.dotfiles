@@ -4,7 +4,7 @@
   ...
 }: {
   perSystem = {pkgs, ...}: let
-    nixos = self.nixosConfigurations.niro.config;
+    nixos = self.nixosConfigurations.rion.config;
     hmFiles = nixos.home-manager.users.nir.xdg.configFile;
 
     # Everything Home Manager drops into ~/.config/hypr. hyprland.lua does

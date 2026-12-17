@@ -72,7 +72,7 @@
       {
         match.class = "^org\\.telegram\\.desktop$";
         rounding = 6;
-        # chat is workspace 2 of eDP-1 (underlying id 2 under hyprsplit).
+        # chat is workspace 2 of DP-3 (underlying id 2 under hyprsplit).
         workspace = "2";
       }
       {
@@ -182,7 +182,7 @@
       # ── Zen browser — browser workspace, maximized ───────
       {
         match.class = "^zen-beta$";
-        # # browser is workspace 1 of eDP-1 (underlying id 1 under hyprsplit).
+        # # browser is workspace 1 of DP-3 (underlying id 1 under hyprsplit).
         # workspace = "1";
         maximize = true;
         scrolling_width = 0.5;

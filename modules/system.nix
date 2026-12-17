@@ -1,4 +1,4 @@
-# Niro system-level configuration: host identity, users, networking, hardware
+# Desktop system-level configuration: host identity, users, networking, hardware
 # and base services. This module is desktop-only — `nix/hosts/niro/default.nix`
 # imports the whole modules/ tree, while almiraj imports only modules/shared.nix
 # and modules/server/.
@@ -23,7 +23,7 @@
       ];
     }
   ];
-  networking.hostName = "niro"; # Define your hostname.
+  # hostname is set per host under nix/hosts/
   # networking.wireless.enable = true; # Enables wireless support via wpa_supplicant.
 
   # Enable networking
@@ -35,13 +35,6 @@
   networking.networkmanager.wifi.macAddress = "preserve";
   networking.networkmanager.wifi.scanRandMacAddress = false;
   networking.networkmanager.wifi.powersave = false;
-
-  swapDevices = [
-    {
-      device = "/var/lib/swapfile";
-      size = 16 * 1024;
-    }
-  ];
 
   # Kill worst process before RAM thrash freezes box.
   services.earlyoom.enable = true;
@@ -65,7 +58,6 @@
   environment.etc."polkit-1/rules.d/49-gamemode.rules".source = "${pkgs.gamemode}/share/polkit-1/rules.d/gamemode.rules";
   programs.nix-ld.enable = true;
   virtualisation.docker.daemon.settings.features.cdi = true;
-  hardware.nvidia-container-toolkit.enable = true;
   hardware.i2c.enable = true;
   hardware.enableRedistributableFirmware = true;
   hardware.bluetooth.enable = true;

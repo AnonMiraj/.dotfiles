@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, and `flake-aspects`. The flake is generated from `nix/flake-file.nix`. Modules under `modules/` and `nix/` are auto-imported via `import-tree`. Formatting via `treefmt-nix`.
+NixOS configuration for desktop host `rion` (legacy laptop host `niro`), managed with `flake-parts`, `flake-file`, and `flake-aspects`. The flake is generated from `nix/flake-file.nix`. Modules under `modules/` and `nix/` are auto-imported via `import-tree`. Formatting via `treefmt-nix`.
 
 ## Conventions
 
@@ -23,17 +23,17 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 - **`flake.nix`**: Generated. Do not edit directly.
 - **`nix/flake-file.nix`**: Source flake definition and input declarations.
 - **`nix/hosts.nix`**: Shared host config builders (`self.lib.configs.*`).
-- **`nix/hosts/niro/`**: Host definition for `niro` using `flake.aspects`.
+- **`nix/hosts/rion/`**: Host definition for desktop `rion`; **`nix/hosts/niro/`** is the legacy laptop host using `flake.aspects`.
 - **`nix/`**: Main module tree auto-imported by `import-tree`.
 - **`modules/`**: NixOS modules imported by the host config. Everything here
   except `shared.nix`, `public-services.nix`, and `server/` is desktop-only,
-  because `niro` imports the whole tree while `almiraj` imports
+  because `rion` imports the whole tree while `almiraj` imports
   `modules/shared.nix`, `modules/public-services.nix`, plus `modules/server/`.
   - `shared.nix` — genuinely cross-host base (locale, nix settings, docker, ssh)
   - `public-services.nix` — shared public service registry + Glance VPS list
-  - `system.nix` — niro host identity, users, networking, hardware, base services
-  - `boot.nix` — grub + EFI (niro)
-  - `nvidia.nix` — GPU, kernel parameters and PRIME offload (niro)
+  - `system.nix` — rion host identity, users, networking, hardware, base services
+  - `boot.nix` — grub + EFI (rion)
+  - `nvidia.nix` — GPU, kernel parameters and PRIME offload (laptop `niro` only; filtered out on `rion`)
   - `desktop.nix` — display server, pipewire, portals, compositors
   - `fonts.nix` — fonts and fontconfig
   - `programs.nix` — `programs.*` blocks (fish, steam, obs-studio, ...)
@@ -119,7 +119,7 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 3. Run `nix run .#write-flake` to regenerate `flake.nix`.
 4. Run `nix fmt` before committing.
 5. `nix flake check` to verify.
-6. Apply with `sudo /run/current-system/sw/bin/nixos-rebuild switch --flake .#niro`.
+6. Apply with `sudo /run/current-system/sw/bin/nixos-rebuild switch --flake .#rion`.
    Agents can run this unattended: sudoers grants passwordless `NOPASSWD` for
    `/run/current-system/sw/bin/nixos-rebuild` and `/run/current-system/sw/bin/nix`
    only, so use those exact paths with `sudo -n`. Any other `sudo` command
@@ -153,7 +153,7 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
   pi auto-installs them via npm on startup.
 - **Brave API key** (pi-web-access): the raw key lives in `secrets/secrets.yaml` as
   `brave-api-key` and is rendered at `/run/secrets/brave-api-key` (not symlinked to
-  the config path). `nix/hosts/niro/default.nix` composes it with the non-secret
+  the config path). `nix/hosts/rion/default.nix` composes it with the non-secret
   pi-web-access settings and renders the result at **two paths on purpose**:
   `~/.pi/web-search.json` and `~/.pi/agent/web-search.json` (`piWebSearchConfig` is
   the single source of truth for both). pi-web-access resolves its config dir from
@@ -179,9 +179,9 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
   (`modules/selfhost/dnscontrol.nix`) with a 60s TTL, pointing straight at the
   VPS.
 - Agents: one per host — `modules/server/beszel.nix` (VPS, loopback) and
-  `modules/selfhost/beszel.nix` (niro, dials out to `https://hub.almiraj.xyz`).
+  `modules/selfhost/beszel.nix` (rion, dials out to `https://hub.almiraj.xyz`).
   They report host metrics, Docker container stats and systemd unit state
-  (including `failed`) via D-Bus. No inbound port is opened on niro, and no
+  (including `failed`) via D-Bus. No inbound port is opened on rion, and no
   timer pushes anything, so a broken VPS path cannot stall a rebuild.
 - The hub names are DNS-only because the Cloudflare-proxied `*.almiraj.xyz`
   names resolve to CF edges (`188.114.96.6/97.6`) that the home ISP path
@@ -192,7 +192,7 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
   and lives in the hub data dir, which `modules/backup.nix` copies.
 - Secrets: `secrets/vps.yaml` holds `beszel-user-email` / `beszel-user-password`
   (they seed the first hub user on an empty DB) and `beszel-agent-token`;
-  `secrets/secrets.yaml` holds the same agent token for niro.
+  `secrets/secrets.yaml` holds the same agent token for rion.
 - **The universal token must be permanent.** Enable it with
   `GET /api/beszel/universal-token?enable=1&permanent=1` (Bearer user token from
   `/api/collections/users/auth-with-password`). A non-permanent token expires an
@@ -227,7 +227,7 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 ## Headscale (tailnet)
 
 - Control server: `https://headscale.almiraj.xyz` (VPS, `modules/server/headscale.nix`).
-- Home node: `niro` (`modules/selfhost/headscale-client.nix`) advertises `my.lan.subnet`.
+- Home node: `rion` (`modules/selfhost/headscale-client.nix`) advertises `my.lan.subnet`.
 - Preauth key: `secrets/secrets.yaml` as `headscale-auth-key`. It has a limited
   lifetime (24h in the example); the registered node itself does not expire.
   Rotate by generating a new key and updating sops before it is needed again.
@@ -261,10 +261,10 @@ NixOS configuration for host `niro`, managed with `flake-parts`, `flake-file`, a
 - Access: `ssh admin@152.53.81.54` (passwordless sudo; desktop key `~/.ssh/id_ed25519`).
   `root` is locked.
 - VPS services live in `modules/server/` (`my.server.<x>.enable`), enable in
-  `nix/hosts/almiraj/default.nix`. `niro` excludes that dir at import.
+  `nix/hosts/almiraj/default.nix`. `rion` excludes that dir at import.
 - Secrets for the VPS are in `secrets/vps.yaml` (sops, age = box host key + desktop key).
 - Deploy recipe + what's running: see README.md and `../Documents/servernetcup/todo.txt`.
-- Off-box backup: `modules/backup.nix` on `niro` pulls VPS data
+- Off-box backup: `modules/backup.nix` on `rion` pulls VPS data
   (`/etc/nixos`, 3x-ui, caddy, headscale, beszel) to `/mnt/media/backups/almiraj` daily.
 
 - VPN egress: netcup's IP (`152.53.81.54`) is a datacenter ASN, so

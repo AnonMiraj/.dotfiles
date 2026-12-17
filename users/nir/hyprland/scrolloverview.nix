@@ -123,7 +123,7 @@ in {
         local monitorName = table_value(monitor, "name")
 
         -- hyprsplit reserves a fixed block of underlying ids per monitor (1-10
-        -- for eDP-1, 11-20 for HDMI-A-1). Hyprland's `emptynm` selector does
+        -- for DP-3, 11-20 for HDMI-A-1). Hyprland's `emptynm` selector does
         -- NOT know about those blocks: it starts at the active id and walks
         -- upward until it finds an empty id, so at the end of a full block it
         -- would hand back the first id of the NEXT monitor's block. Focusing
