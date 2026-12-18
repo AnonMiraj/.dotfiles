@@ -166,11 +166,9 @@ in {
       # ── Overview ─────────────────────────────────────────
       # submap_universal: the scrolloverview submap swallows normal binds while
       # it is active, so this one is marked to stay live and close the overview.
-      (mkbFlag "SUPER + Tab" ''
-        function()
-          hl.plugin.scrolloverview.overview("toggle all")
-        end
-      '' {submap_universal = true;})
+      # Plugin dispatchers are closures: pass the closure to hl.bind (or wrap
+      # in hl.dispatch inside a Lua function). Calling it bare only returns it.
+      (mkbFlag "SUPER + Tab" "hl.plugin.scrolloverview.overview(\"toggle all\")" {submap_universal = true;})
       (mkb "SUPER + SHIFT + Tab" "hl.dsp.focus({ last = true })")
       (mkb "SUPER + CTRL + Tab" ''
         function()
@@ -192,6 +190,35 @@ in {
       (exec "SUPER + SHIFT + M" "vicinae vicinae://launch/@anonmiraj/vicinae-extension-jellyfin-browser-0/jellyfin-browser")
       # Voxtype's built-in hotkey is disabled; Hyprland owns this binding.
       (exec "SUPER + ALT + D" "voxtype record toggle")
+      # Asus orientation: landscape (0) <-> portrait (90). Address monitors by
+      # description so changes to DP connector numbers do not break the bind.
+      # In portrait use the nwg-displays layout: Asus at 0x108 (one inch lower),
+      # Samsung at 1440x947 so cursor crossings match the physical arrangement.
+      (mkb "SUPER + ALT + O" ''
+        function()
+          local asus
+          for _, m in ipairs(hl.get_monitors()) do
+            if m.description == "ASUSTek COMPUTER INC VG27AQL5A W7LMQS064468" then
+              asus = m
+              break
+            end
+          end
+          if asus == nil then return end
+          local transform = asus.transform == 0 and 1 or 0
+          local vertical = transform == 1
+          local dp_y = vertical and 108 or 0
+          local hdmi_x = vertical and 1440 or 2560
+          local hdmi_y = vertical and 947 or 0
+          local cmd = string.format(
+            "hyprctl eval 'hl.monitor({ output = \"desc:ASUSTek COMPUTER INC VG27AQL5A W7LMQS064468\", mode = \"preferred\", position = \"0x%d\", scale = 1, transform = %d }); hl.monitor({ output = \"desc:Samsung Electric Company LC27G5xT HK2W300032\", mode = \"2560x1440@144\", position = \"%dx%d\", scale = 1, transform = 0 })'",
+            dp_y,
+            transform,
+            hdmi_x,
+            hdmi_y
+          )
+          hl.dispatch(hl.dsp.exec_cmd(cmd))
+        end
+      '')
       (noctalia "SUPER + SHIFT + Q" "panel-toggle session")
       (noctalia "SUPER + b" "bar-toggle")
 

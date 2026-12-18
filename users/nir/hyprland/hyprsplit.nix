@@ -52,10 +52,13 @@ in {
       persistent_workspaces = false,
     })
 
-    -- Order matters: the first monitor gets the lowest block. This hands
-    -- underlying ids 1-10 to DP-3 and 11-20 to HDMI-A-1, which is why window
-    -- rules elsewhere can target "1" and "2" and land on DP-3.
-    hs.monitor_priority({ "DP-3", "HDMI-A-1" })
+    -- Order matters: the first monitor gets the lowest block. Match by
+    -- description so DP-3/DP-2 connector renaming after GPU/cable changes
+    -- does not swap workspace blocks.
+    hs.monitor_priority({
+      "ASUSTek COMPUTER INC VG27AQL5A W7LMQS064468",
+      "Samsung Electric Company LC27G5xT HK2W300032",
+    })
 
     -- workspace_rule's default_name only takes effect when a workspace is
     -- CONSTRUCTED (see CWorkspace's constructor), so workspaces that already

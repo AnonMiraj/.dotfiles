@@ -29,6 +29,8 @@
     # Shells / bars / wallpaper
     inputs.awww.packages.${pkgs.stdenv.hostPlatform.system}.default
     vicinae
+    # Monitor layout GUI.
+    nwg-displays
 
     # Dictation
     voxtype
