@@ -272,7 +272,9 @@ in {
 
   systemd.tmpfiles.rules = [
     "d ${root} 0755 root root -"
-    "d ${root}/db 0700 root root -"
+    # supabase/postgres runs as UID/GID 105:106 inside the image; tmpfiles
+    # must not reset the data dir to root:root on boot.
+    "d ${root}/db 0700 105 106 -"
     "d ${root}/minio 0755 root root -"
   ];
 }
