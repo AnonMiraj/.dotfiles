@@ -27,8 +27,7 @@ in {
   # publishes finished .m4b files into the Audiobookshelf library itself.
   systemd.services.audiobook-maker = {
     description = "Audiobook maker (EPUB -> Kokoro TTS -> m4b or narrated EPUB)";
-    # Disabled until the AMD dGPU + Kokoro are back.
-    wantedBy = lib.mkForce [];
+    wantedBy = ["multi-user.target"];
     after = ["network-online.target" "mnt-media.mount"];
     wants = ["network-online.target" "mnt-media.mount"];
     environment = {

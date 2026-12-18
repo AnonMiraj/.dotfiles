@@ -109,10 +109,10 @@ in {
     backend = "docker";
     containers = {
       kokoro = {
-        # Disabled until the AMD dGPU is installed; enable with the rocm image
-        # and a /dev/kfd + /dev/dri passthrough then.
-        autoStart = false;
-        image = "ghcr.io/remsky/kokoro-fastapi-cpu:v0.9.0";
+        autoStart = true;
+        # ROCm build for the RX 7800 XT (gfx1101, natively supported).
+        image = "ghcr.io/remsky/kokoro-fastapi-rocm:v0.9.0";
+        devices = ["/dev/kfd" "/dev/dri"];
         # Loopback only: Caddy reaches it, nothing else, so 8880 needs no
         # firewall hole.
         ports = ["127.0.0.1:${toString kokoroPort}:8880"];
@@ -122,6 +122,8 @@ in {
         # ~1 GiB. The idle clock only counts inference, and nothing probes the
         # health endpoint on a timer any more, so VRAM is released on idle.
         environment = {
+          USE_GPU = "true";
+          TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL = "1";
           MODEL_AUTO_UNLOAD_TIMEOUT_SECONDS = "900";
         };
       };

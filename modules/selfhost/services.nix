@@ -192,10 +192,9 @@ in {
   # host.docker.internal; the port is not opened in the firewall, so this is
   # reachable from the docker bridge and loopback only.
   services.ollama = {
-    # Disabled until the AMD dGPU is installed; CPU-only run was temporary.
-    enable = false;
-    # CPU build until the AMD dGPU lands; switch to the ROCm/Vulkan variant
-    # once the card is installed and verified.
+    enable = true;
+    # RX 7800 XT (gfx1101) is supported natively by ROCm 7 in nixpkgs.
+    package = pkgs.ollama-rocm;
     host = "0.0.0.0";
     port = 11434;
     loadModels = ["gemma3:4b"];
