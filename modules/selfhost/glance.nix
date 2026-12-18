@@ -179,7 +179,7 @@
       show-temperature = "true";
       show-disk-bar = "true";
       show-network = "true";
-      network-interface = "enp6s0";
+      network-interface = "enp9s0";
     };
     template = builtins.readFile ./widgets/glances-stats.html;
   };

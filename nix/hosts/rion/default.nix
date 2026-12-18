@@ -87,13 +87,17 @@
 
         networking.hostName = "rion";
 
-        # Wired RTL8125 NIC (enp6s0) is the LAN uplink. Keeping the address
-        # preserves the Headscale split-DNS / VPS route contract.
-        # Currently sharing internet through the laptop until a long Ethernet
-        # cable arrives; DHCP profile still works for that.
+        # Wired RTL8125 NIC is the LAN uplink. Adding the discrete GPU moved
+        # its PCI bus from 06 to 09 (enp6s0 -> enp9s0), so pin the existing
+        # name to the NIC MAC and keep the Headscale/split-DNS contract.
+        systemd.network.links."10-lan" = {
+          matchConfig.MACAddress = "30:56:0f:02:66:4b";
+          linkConfig.Name = "enp9s0";
+        };
+
         my.lan = {
           address = "192.168.1.6";
-          interfaces = ["enp6s0"];
+          interfaces = ["enp9s0"];
         };
 
         # Desktop: no battery, no AC-loss suspend logic.
