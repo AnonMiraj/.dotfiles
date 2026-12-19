@@ -1,9 +1,8 @@
 # NixOS Config
 
-NixOS configuration (flake) for three hosts:
+NixOS configuration (flake) for two hosts:
 
 - **`rion`** — AMD desktop (x86_64-linux), the control machine.
-- **`niro`** — legacy laptop (x86_64-linux).
 - **`almiraj`** — netcup ARM VPS (aarch64-linux), public services.
 
 ## Programs used (desktop)

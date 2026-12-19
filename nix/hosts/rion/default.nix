@@ -37,11 +37,6 @@
               in
                 lib.hasSuffix "default.nix" p
                 || lib.hasInfix "server/" p
-                # The laptop's Intel PRIME + Nvidia stack assumes i915/iGPU
-                # bus IDs and an Nvidia dGPU. The AMD desktop has neither.
-                || lib.hasSuffix "nvidia.nix" p
-                # Intel AX1650i-specific reload watchdog.
-                || lib.hasSuffix "iwlwifi-recovery.nix" p
             )
             ../../../modules)
 
@@ -65,8 +60,7 @@
 
         # Same logical host, new mainboard: keep the existing NVMe layout and
         # the service identity (LAN IP, media disk, secrets, home config).
-        # Use the existing 16.9G swap partition from the old install instead of
-        # the 16G swapfile the laptop still uses.
+        # Use the existing 16.9G swap partition.
         swapDevices = [
           {
             device = "/dev/disk/by-uuid/9a24cce1-3265-43e6-9799-12c9ba9748bc";
@@ -78,11 +72,10 @@
           options = ["nofail"];
         };
 
-        # Integrated AMD RDNA2 graphics drive the display (and a discrete
-        # AMD GPU once installed). `hardware.graphics` in modules/desktop.nix
-        # supplies Mesa/Vulkan and `hardware.enableRedistributableFirmware` in
-        # modules/system.nix supplies amdgpu firmware. The Nvidia/i915 module
-        # is filtered out above, so Xorg/Wayland use amdgpu/modesetting here.
+        # The RX 7800 XT drives the display; the iGPU is left available for
+        # compute. `hardware.graphics` in modules/desktop.nix supplies
+        # Mesa/Vulkan and `hardware.enableRedistributableFirmware` in
+        # modules/system.nix supplies amdgpu firmware.
         services.xserver.videoDrivers = ["amdgpu"];
 
         networking.hostName = "rion";

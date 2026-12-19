@@ -6,6 +6,8 @@
   environment.systemPackages = with pkgs; [
     # Graphics / GPU
     vulkan-tools
+    libva-utils
+    lm_sensors
     nvtopPackages.amd
     # nixpkgs rocm-smi does not put libdrm_amdgpu on LD_LIBRARY_PATH, so
     # ctypes cannot load it and card names fail even though sysfs data works.

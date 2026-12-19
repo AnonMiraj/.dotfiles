@@ -113,6 +113,10 @@ in {
         # ROCm build for the RX 7800 XT (gfx1101, natively supported).
         image = "ghcr.io/remsky/kokoro-fastapi-rocm:v0.9.0";
         devices = ["/dev/kfd" "/dev/dri"];
+        # Image runs as appuser (UID 1001); host device nodes are root:video
+        # and root:render. Match upstream's compose group_add or ROCm cannot
+        # open /dev/kfd and /dev/dri.
+        extraOptions = ["--group-add=video" "--group-add=render"];
         # Loopback only: Caddy reaches it, nothing else, so 8880 needs no
         # firewall hole.
         ports = ["127.0.0.1:${toString kokoroPort}:8880"];

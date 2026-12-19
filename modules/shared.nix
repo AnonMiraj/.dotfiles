@@ -6,7 +6,7 @@
 }: {
   imports = [./shared-lan.nix];
 
-  # Shared NixOS base — imported by every host (desktop `rion`/legacy `niro` + VPS `almiraj`).
+  # Shared NixOS base — imported by every host (desktop `rion` + VPS `almiraj`).
   #
   # Everything else under modules/ is desktop-only: `nix/hosts/rion/default.nix`
   # imports the whole tree except modules/server/, while `almiraj` imports this

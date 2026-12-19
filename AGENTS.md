@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-NixOS configuration for desktop host `rion` (legacy laptop host `niro`), managed with `flake-parts`, `flake-file`, and `flake-aspects`. The flake is generated from `nix/flake-file.nix`. Modules under `modules/` and `nix/` are auto-imported via `import-tree`. Formatting via `treefmt-nix`.
+NixOS configuration for desktop host `rion` and VPS `almiraj`, managed with `flake-parts`, `flake-file`, and `flake-aspects`. The flake is generated from `nix/flake-file.nix`. Modules under `modules/` and `nix/` are auto-imported via `import-tree`. Formatting via `treefmt-nix`.
 
 ## Conventions
 
@@ -23,7 +23,7 @@ NixOS configuration for desktop host `rion` (legacy laptop host `niro`), managed
 - **`flake.nix`**: Generated. Do not edit directly.
 - **`nix/flake-file.nix`**: Source flake definition and input declarations.
 - **`nix/hosts.nix`**: Shared host config builders (`self.lib.configs.*`).
-- **`nix/hosts/rion/`**: Host definition for desktop `rion`; **`nix/hosts/niro/`** is the legacy laptop host using `flake.aspects`.
+- **`nix/hosts/rion/`**: Host definition for desktop `rion`.
 - **`nix/`**: Main module tree auto-imported by `import-tree`.
 - **`modules/`**: NixOS modules imported by the host config. Everything here
   except `shared.nix`, `public-services.nix`, and `server/` is desktop-only,
@@ -33,7 +33,6 @@ NixOS configuration for desktop host `rion` (legacy laptop host `niro`), managed
   - `public-services.nix` — shared public service registry + Glance VPS list
   - `system.nix` — rion host identity, users, networking, hardware, base services
   - `boot.nix` — grub + EFI (rion)
-  - `nvidia.nix` — GPU, kernel parameters and PRIME offload (laptop `niro` only; filtered out on `rion`)
   - `desktop.nix` — display server, pipewire, portals, compositors
   - `fonts.nix` — fonts and fontconfig
   - `programs.nix` — `programs.*` blocks (fish, steam, obs-studio, ...)

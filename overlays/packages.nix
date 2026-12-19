@@ -17,7 +17,12 @@ final: prev: {
   # umu-run/Proton's pressure-vessel drops LD_LIBRARY_PATH, so gamemodeauto
   # cannot dlopen its sibling libgamemode.so even though gamemoderun set it.
   # Bake the lib output directory into gamemodeauto's RUNPATH.
+  #
+  # 1.8.2 also aborts in its destructor when the session-bus fd is gone:
+  # dbus_connection_send_with_reply() can return TRUE with a NULL pending
+  # call, then dbus_pending_call_block(NULL) asserts. Backport the guard.
   gamemode = prev.gamemode.overrideAttrs (old: {
+    patches = (old.patches or []) ++ [./gamemode-dbus-null.patch];
     postFixup =
       (old.postFixup or "")
       + ''

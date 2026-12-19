@@ -1,0 +1,23 @@
+From: FeralInteractive/gamemode#575
+Subject: lib: don't abort when D-Bus send_with_reply leaves a NULL pending call
+
+dbus_connection_send_with_reply() can return TRUE while leaving
+*pending_return NULL when the connection is disconnected or the
+transport cannot send unix fds. Guard both cases before blocking on
+the pending call.
+
+--- a/lib/client_impl.c
++++ b/lib/client_impl.c
+@@ -260,7 +260,11 @@ static int make_request(DBusConnection *bus, int native, int use_pidfds, const c
+ 		dbus_message_iter_append_basic(&iter, type, &p);
+ 	}
+ 
+-	dbus_connection_send_with_reply(bus, msg, &call, -1);
++	if (!dbus_connection_send_with_reply(bus, msg, &call, -1) || call == NULL) {
++		dbus_set_error_const(error, DBUS_ERROR_DISCONNECTED, "Could not send D-Bus message");
++		return -1;
++	}
++
+ 	dbus_connection_flush(bus);
+ 	dbus_message_unref(msg);
+ 	msg = NULL;

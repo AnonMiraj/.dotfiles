@@ -1,6 +1,6 @@
 # Desktop system-level configuration: host identity, users, networking, hardware
 # and base services. This module is desktop-only — `nix/hosts/rion/default.nix`
-# imports the whole modules/ tree (as does legacy `niro`), while almiraj imports only modules/shared.nix
+# imports the whole modules/ tree, while almiraj imports only modules/shared.nix
 # and modules/server/.
 {
   config,
@@ -28,13 +28,6 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
-  # Intel AX1650i (iwlwifi, so-a0-hr-b0-89.ucode): firmware asserts when it
-  # joins the 5 GHz BSSID of SSID Sigma and dies until the driver is
-  # reloaded. The Sigma profile is therefore pinned to 2.4 GHz, and
-  # modules/iwlwifi-recovery.nix reloads the driver when it wedges anyway.
-  networking.networkmanager.wifi.macAddress = "preserve";
-  networking.networkmanager.wifi.scanRandMacAddress = false;
-  networking.networkmanager.wifi.powersave = false;
 
   # Kill worst process before RAM thrash freezes box.
   services.earlyoom.enable = true;
@@ -57,7 +50,13 @@
   # this rule.
   environment.etc."polkit-1/rules.d/49-gamemode.rules".source = "${pkgs.gamemode}/share/polkit-1/rules.d/gamemode.rules";
   programs.nix-ld.enable = true;
-  virtualisation.docker.daemon.settings.features.cdi = true;
+  virtualisation.docker.daemon.settings = {
+    features.cdi = true;
+    # Large ROCm layers from ghcr.io hit unexpected EOF on this link. Download
+    # one layer at a time and retry more than Docker's default 5 attempts.
+    max-concurrent-downloads = 1;
+    max-download-attempts = 20;
+  };
   hardware.i2c.enable = true;
   hardware.enableRedistributableFirmware = true;
   hardware.bluetooth.enable = true;
@@ -70,6 +69,6 @@
     trusted-users = ["root" "nir"];
   };
 
-  # Journal was volatile, so iwlwifi crash history died on reboot.
+  # Keep boot history across reboots for diagnostics.
   services.journald.settings.Journal.Storage = "persistent";
 }
