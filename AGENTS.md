@@ -64,7 +64,7 @@ NixOS configuration for desktop host `rion` and VPS `almiraj`, managed with `fla
       second mode shells out to the spantrack checkout at
       `~/Downloads/audiobook/spantrack/.venv/bin/spantrack` (`SPANTRACK_BIN`),
       which is user state, not a Nix package, and it needs the path override
-      because that checkout defaults to a `kokoro.niro.lan` URL that does not
+      because that checkout defaults to a dead hostname that does not
       exist here. Subprocesses get ffmpeg prepended to PATH, since systemd's
       PATH has no Nix store entries. Replaced the old `epub_to_audiobook`
       container (see `containers.nix`). NOTE: Nix flakes do not see untracked

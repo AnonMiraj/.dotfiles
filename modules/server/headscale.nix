@@ -5,7 +5,7 @@
 # as a subnet router for 192.168.1.0/24, so tailnet devices can reach the
 # split-brain `*.lab.almiraj.xyz` names while off the home LAN.
 #
-# DNS: MagicDNS uses `niro.internal` for tailnet hostnames, global DNS falls
+# DNS: MagicDNS uses `almiraj.internal` for tailnet hostnames, global DNS falls
 # back to Cloudflare, and `lab.almiraj.xyz` is split to rion's dnsmasq
 # (192.168.1.6) once the subnet route is approved.
 {
@@ -28,7 +28,7 @@
 
         dns = {
           magic_dns = true;
-          base_domain = "niro.internal";
+          base_domain = "almiraj.internal";
           override_local_dns = true;
           nameservers = {
             global = ["1.1.1.1" "1.0.0.1"];

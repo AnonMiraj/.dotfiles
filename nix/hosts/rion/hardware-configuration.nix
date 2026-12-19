@@ -4,7 +4,7 @@
   ...
 }: {
   # AMD desktop (Ryzen 7 9700X / Gigabyte B850M DS3H). Same NVMe disk moved
-  # from the Intel laptop, so root/boot UUIDs are preserved exactly.
+  # from the previous build, so root/boot UUIDs are preserved exactly.
   boot.initrd.availableKernelModules = [
     "nvme"
     "ahci"

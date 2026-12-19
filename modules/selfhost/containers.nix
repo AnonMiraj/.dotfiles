@@ -121,7 +121,7 @@ in {
         # firewall hole.
         ports = ["127.0.0.1:${toString kokoroPort}:8880"];
         # Kokoro releases the model from VRAM itself after this many idle seconds
-        # and reloads it lazily on the next inference request (torch.cuda
+        # and reloads it lazily on the next inference request (torch ROCm/CUDA
         # empty_cache included), so the container can stay up without holding the
         # ~1 GiB. The idle clock only counts inference, and nothing probes the
         # health endpoint on a timer any more, so VRAM is released on idle.
