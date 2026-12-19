@@ -173,6 +173,10 @@
           require("hlchunk").setup({
             chunk = {
               enable = true,
+              -- Default delay=300/duration=200 makes rapid deletes feel laggy:
+              -- updates are throttled and the chunk frame animates late.
+              delay = 0,
+              duration = 0,
               chars = { horizontal_line = "─", vertical_line = "│", left_top = "╭", left_bottom = "╰", right_arrow = ">" },
               style = "#806d9c",
             },
