@@ -114,9 +114,9 @@ in {
         image = "ghcr.io/remsky/kokoro-fastapi-rocm:v0.9.0";
         devices = ["/dev/kfd" "/dev/dri"];
         # Image runs as appuser (UID 1001); host device nodes are root:video
-        # and root:render. Match upstream's compose group_add or ROCm cannot
-        # open /dev/kfd and /dev/dri.
-        extraOptions = ["--group-add=video" "--group-add=render"];
+        # (GID 26) and root:render (GID 303). Use numeric GIDs: the container's
+        # /etc/group has no render entry, so --group-add=render is rejected.
+        extraOptions = ["--group-add=26" "--group-add=303"];
         # Loopback only: Caddy reaches it, nothing else, so 8880 needs no
         # firewall hole.
         ports = ["127.0.0.1:${toString kokoroPort}:8880"];
