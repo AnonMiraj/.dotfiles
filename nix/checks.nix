@@ -45,7 +45,17 @@
         # Scrolloverview's repeating timer does that, so stub the constructor
         # out before the config runs. Timing cannot be checked here anyway, and
         # every other hl.* call still goes through the real parser.
-        printf '%s\n' 'hl.timer = function() return {} end' > hyprland.lua.stub
+        #
+        # The scrolloverview binds and submap callback call
+        # hl.plugin.scrolloverview.*, but --verify-config never loads plugins,
+        # so hl.plugin.scrolloverview is nil. Stub it with methods returning a
+        # no-op dispatcher closure, and skip define_submap for the same reason
+        # plugin config keys cannot be validated here.
+        printf '%s\n' \
+          'hl.timer = function() return {} end' \
+          'hl.define_submap = function() end' \
+          'hl.plugin = hl.plugin or {}' \
+          'hl.plugin.scrolloverview = setmetatable({}, { __index = function() return function() return function() end end end })' > hyprland.lua.stub
         cat "$XDG_CONFIG_HOME/hypr/hyprland.lua" >> hyprland.lua.stub
         mv hyprland.lua.stub "$XDG_CONFIG_HOME/hypr/hyprland.lua"
 
