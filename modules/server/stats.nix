@@ -82,7 +82,9 @@ in {
       after = lib.optional cfg.geoip "dbip-geoip-update.service";
       wants = lib.optional cfg.geoip "dbip-geoip-update.service";
       serviceConfig = {
-        Type = "oneshot";
+        # Long-running report build (minutes on the VPS); don't block
+        # nixos-rebuild switch waiting for the script to finish.
+        Type = "exec";
         Nice = 10;
       };
       script = ''
