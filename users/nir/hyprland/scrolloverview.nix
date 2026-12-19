@@ -181,9 +181,9 @@ in {
         hl.bind("return", hl.plugin.scrolloverview.overview("select"))
         hl.bind("escape", hl.plugin.scrolloverview.overview("off"))
         hl.bind("mouse:272", function()
-          hl.dispatch(hl.plugin.scrolloverview.overview("select"))
-          hl.dispatch(hl.plugin.scrolloverview.window("select"))
-          hl.dispatch(hl.plugin.scrolloverview.overview("off"))
+          hl.plugin.scrolloverview.overview("select")
+          hl.plugin.scrolloverview.window("select")
+          hl.plugin.scrolloverview.overview("off")
         end, { mouse = true })
         hl.bind("mouse:274", hl.plugin.scrolloverview.window("close"), { mouse = true })
 

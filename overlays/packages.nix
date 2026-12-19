@@ -13,4 +13,16 @@ final: prev: {
   hyprwhspr-rs = prev.hyprwhspr-rs.overrideAttrs (old: {
     buildInputs = (old.buildInputs or []) ++ [prev.oniguruma];
   });
+
+  # umu-run/Proton's pressure-vessel drops LD_LIBRARY_PATH, so gamemodeauto
+  # cannot dlopen its sibling libgamemode.so even though gamemoderun set it.
+  # Bake the lib output directory into gamemodeauto's RUNPATH.
+  gamemode = prev.gamemode.overrideAttrs (old: {
+    postFixup =
+      (old.postFixup or "")
+      + ''
+        patchelf --set-rpath "$lib/lib:$(patchelf --print-rpath "$lib/lib/libgamemodeauto.so.0.0.0")" \
+          "$lib/lib/libgamemodeauto.so.0.0.0"
+      '';
+  });
 }

@@ -6,6 +6,14 @@
   environment.systemPackages = with pkgs; [
     # Graphics / GPU
     vulkan-tools
+    nvtopPackages.amd
+    # nixpkgs rocm-smi does not put libdrm_amdgpu on LD_LIBRARY_PATH, so
+    # ctypes cannot load it and card names fail even though sysfs data works.
+    (runCommand "rocm-smi-wrapped" {nativeBuildInputs = [makeWrapper];} ''
+      mkdir -p $out/bin
+      makeWrapper ${rocmPackages.rocm-smi}/bin/rocm-smi $out/bin/rocm-smi \
+        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [libdrm]}
+    '')
     mesa-demos
     xrandr
     xdotool

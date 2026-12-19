@@ -214,6 +214,8 @@
       {_args = ["NIXOS_OZONE_WL" "1"];}
       {_args = ["XCURSOR_THEME" "Bibata_Ghost"];}
       {_args = ["XCURSOR_SIZE" "37"];}
+      # RX 7800 XT is PCI 03:00.0; keep Hyprland from picking the iGPU.
+      {_args = ["AQ_DRM_DEVICES" "/dev/dri/by-path/pci-0000:03:00.0-card"];}
     ];
 
     # No `gesture` entries: this machine is driven by keyboard and mouse only.

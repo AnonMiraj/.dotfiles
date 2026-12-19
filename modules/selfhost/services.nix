@@ -85,8 +85,8 @@ in {
     wantedBy = ["multi-user.target"];
     serviceConfig = {
       Type = "oneshot";
-      ExecStart = "${pkgs.acl}/bin/setfacl -R -m g:users:rwx /mnt/media";
-      ExecStartPost = "${pkgs.acl}/bin/setfacl -R -m d:g:users:rwx /mnt/media";
+      ExecStart = "${pkgs.findutils}/bin/find /mnt/media ! -type l -exec ${pkgs.acl}/bin/setfacl -m g:users:rwx {} +";
+      ExecStartPost = "${pkgs.findutils}/bin/find /mnt/media -type d -exec ${pkgs.acl}/bin/setfacl -m d:g:users:rwx {} +";
       RemainAfterExit = true;
     };
   };
