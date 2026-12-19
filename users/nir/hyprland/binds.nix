@@ -57,20 +57,22 @@
     if n == 10
     then "0"
     else toString n;
-  wsFocus = map (n:
-    mkb "SUPER + ${wsKey n}" ''
-      function()
-        ws_focus(${toString n})
-      end
-    '')
-  (lib.range 1 10);
-  wsMove = map (n:
-    mkb "SUPER + SHIFT + ${wsKey n}" ''
-      function()
-        ws_move(${toString n}, false)
-      end
-    '')
-  (lib.range 1 10);
+  wsFocus =
+    map (n:
+      mkb "SUPER + ${wsKey n}" ''
+        function()
+          ws_focus(${toString n})
+        end
+      '')
+    (lib.range 1 10);
+  wsMove =
+    map (n:
+      mkb "SUPER + SHIFT + ${wsKey n}" ''
+        function()
+          ws_move(${toString n}, false)
+        end
+      '')
+    (lib.range 1 10);
 in {
   wayland.windowManager.hyprland.settings.bind =
     [

@@ -64,21 +64,21 @@ in
       in
         (builtins.listToAttrs
           (map (name:
-            nameValuePair config.my.publicServices.${name}.domain {
-              extraConfig = let
-                svc = config.my.publicServices.${name};
-              in ''
-                ${lib.optionalString svc.auth ''
-                  # tinyauth login (see modules/server/tinyauth.nix for the
-                  # per-app path exceptions).
-                  forward_auth 127.0.0.1:${toString config.my.server.tinyauth.port} {
-                    uri /api/auth/caddy
-                  }
-                ''}
-                reverse_proxy ${targetOf svc}
-              '';
-            })
-          others))
+              nameValuePair config.my.publicServices.${name}.domain {
+                extraConfig = let
+                  svc = config.my.publicServices.${name};
+                in ''
+                  ${lib.optionalString svc.auth ''
+                    # tinyauth login (see modules/server/tinyauth.nix for the
+                    # per-app path exceptions).
+                    forward_auth 127.0.0.1:${toString config.my.server.tinyauth.port} {
+                      uri /api/auth/caddy
+                    }
+                  ''}
+                  reverse_proxy ${targetOf svc}
+                '';
+              })
+            others))
         // {
           # 3x-ui: WebSocket VLESS (/vless) → loopback inbound :10001; rest → panel :2053
           "vpn.almiraj.xyz" = {

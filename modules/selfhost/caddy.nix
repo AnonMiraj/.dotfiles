@@ -82,16 +82,17 @@
     })
   ];
 
-  generated = mapAttrsToList (name: svc:
-    nameValuePair (domainOf svc) {
-      useACMEHost = acmeHost;
-      extraConfig = proxyBlock (
-        if svc.proxyTarget != null
-        then svc.proxyTarget
-        else "localhost:${toString svc.port}"
-      );
-    })
-  config.my.services;
+  generated =
+    mapAttrsToList (name: svc:
+      nameValuePair (domainOf svc) {
+        useACMEHost = acmeHost;
+        extraConfig = proxyBlock (
+          if svc.proxyTarget != null
+          then svc.proxyTarget
+          else "localhost:${toString svc.port}"
+        );
+      })
+    config.my.services;
 in {
   # Seeded into AriaNg localStorage on first load. It points AriaNg at
   # Caddy on 443 instead of aria2's loopback 6800, then lets AriaNg's

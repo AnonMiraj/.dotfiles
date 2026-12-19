@@ -28,7 +28,7 @@ export PGPASSWORD="${POSTGRES_PASSWORD:-}"
 # demoted from superuser during first boot, and supabase_admin's default
 # privileges already grant anon/authenticated/service_role on new public tables.
 psql_admin() {
-  psql -v ON_ERROR_STOP=1 --no-password --no-psqlrc -U supabase_admin "$@"
+	psql -v ON_ERROR_STOP=1 --no-password --no-psqlrc -U supabase_admin "$@"
 }
 
 # The ledger lives outside `public` on purpose: PostgREST exposes `public`, and
@@ -40,13 +40,13 @@ psql_admin -c "CREATE TABLE IF NOT EXISTS readest_meta.migrations (
 )"
 
 for sql in /readest-migrations/*.sql; do
-  [ -f "$sql" ] || continue
-  name="$(basename "$sql")"
-  if [ -n "$(psql_admin -tAc "SELECT 1 FROM readest_meta.migrations WHERE name = '$name'")" ]; then
-    echo "readest-migrations: $name already applied, skipping"
-    continue
-  fi
-  echo "readest-migrations: applying $name"
-  psql_admin -f "$sql"
-  psql_admin -c "INSERT INTO readest_meta.migrations (name) VALUES ('$name')"
+	[ -f "$sql" ] || continue
+	name="$(basename "$sql")"
+	if [ -n "$(psql_admin -tAc "SELECT 1 FROM readest_meta.migrations WHERE name = '$name'")" ]; then
+		echo "readest-migrations: $name already applied, skipping"
+		continue
+	fi
+	echo "readest-migrations: applying $name"
+	psql_admin -f "$sql"
+	psql_admin -c "INSERT INTO readest_meta.migrations (name) VALUES ('$name')"
 done

@@ -36,28 +36,29 @@
     vpn."check-url" = "https://vpn.almiraj.xyz/xui_oV36PZWw/";
   };
 
-  vpsMonitorSites = lib.mapAttrsToList (key: svc:
-    {
-      title =
-        if svc.name != null
-        then svc.name
-        else key;
-      url =
-        if svc.href != null
-        then svc.href
-        else "https://${svc.domain}";
-      icon =
-        if svc.icon != null
-        then svc.icon
-        else "mdi:web";
-    }
-    // (vpsDirectOverrides.${key} or {})
-    // (
-      if lib.elem key vpsDirectNames
-      then {}
-      else {"check-url" = "https://hub.almiraj.xyz/";}
-    ))
-  config.my.publicDashboard;
+  vpsMonitorSites =
+    lib.mapAttrsToList (key: svc:
+      {
+        title =
+          if svc.name != null
+          then svc.name
+          else key;
+        url =
+          if svc.href != null
+          then svc.href
+          else "https://${svc.domain}";
+        icon =
+          if svc.icon != null
+          then svc.icon
+          else "mdi:web";
+      }
+      // (vpsDirectOverrides.${key} or {})
+      // (
+        if lib.elem key vpsDirectNames
+        then {}
+        else {"check-url" = "https://hub.almiraj.xyz/";}
+      ))
+    config.my.publicDashboard;
 
   # Some services need more than the default `GET /`: Kokoro's FastAPI root is
   # a 404 (so the check URL moves to /health) and Sunshine's config UI answers
@@ -74,20 +75,21 @@
 
   # Every row gets an image from the same place the rest of the dashboard does:
   # the metadata dashboard-icons entry, with a plain library icon as fallback.
-  monitorSites = map (name: let
-    svc = svcOf name;
-    icon =
-      if iconOf svc != ""
-      then iconOf svc
-      else "mdi:web";
-  in
-    {
-      title = displayName name svc;
-      url = hrefOf svc;
-      inherit icon;
-    }
-    // (siteOverrides.${name} or {}))
-  enabledNames;
+  monitorSites =
+    map (name: let
+      svc = svcOf name;
+      icon =
+        if iconOf svc != ""
+        then iconOf svc
+        else "mdi:web";
+    in
+      {
+        title = displayName name svc;
+        url = hrefOf svc;
+        inherit icon;
+      }
+      // (siteOverrides.${name} or {}))
+    enabledNames;
 
   # VPS names are deliberately not monitored from here: the Cloudflare-proxied
   # ones are blackholed on this ISP path, so a check would report timeouts for a

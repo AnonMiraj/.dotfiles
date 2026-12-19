@@ -6,12 +6,12 @@ umask 077
 exec 3>&2
 
 log() {
-  printf 'bosla-deploy: %s\n' "$*" >&3
+	printf 'bosla-deploy: %s\n' "$*" >&3
 }
 
 fail() {
-  log "$*"
-  exit 1
+	log "$*"
+	exit 1
 }
 
 [[ $# -eq 2 ]] || fail 'usage: bosla-deploy <api|frontend|typst-worker|pipeline> <full-commit-sha>'
@@ -23,21 +23,21 @@ service="$1"
 commit="$2"
 case "$service" in
 api)
-  repository=bosla26/bosla-api
-  container=bosla-api
-  ;;
+	repository=bosla26/bosla-api
+	container=bosla-api
+	;;
 frontend)
-  repository=bosla26/bosla-frontend
-  container=bosla-frontend
-  ;;
+	repository=bosla26/bosla-frontend
+	container=bosla-frontend
+	;;
 typst-worker)
-  repository=bosla26/typst-worker
-  container=typst-worker
-  ;;
+	repository=bosla26/typst-worker
+	container=typst-worker
+	;;
 pipeline)
-  repository=bosla26/bosla-pipeline
-  container=bosla-pipeline
-  ;;
+	repository=bosla26/bosla-pipeline
+	container=bosla-pipeline
+	;;
 *) fail 'unsupported service' ;;
 esac
 unit="docker-${container}.service"
@@ -49,72 +49,72 @@ rollback_needed=0
 # Never inherit a caller's Docker context, daemon, or credential directory.
 # Every external command is resolved through the Nix package's trusted PATH.
 docker_local() {
-  local duration="$1"
-  shift
-  timeout --signal=TERM --kill-after=5s "$duration" \
-    docker --host=unix:///var/run/docker.sock --config=/root/.docker "$@"
+	local duration="$1"
+	shift
+	timeout --signal=TERM --kill-after=5s "$duration" \
+		docker --host=unix:///var/run/docker.sock --config=/root/.docker "$@"
 }
 
 restart_service() {
-  timeout --signal=TERM --kill-after=5s 90s systemctl --system restart "$unit"
+	timeout --signal=TERM --kill-after=5s 90s systemctl --system restart "$unit"
 }
 
 probe() {
-  case "$service" in
-  api)
-    docker_local 10s exec "$container" \
-      curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/api/health
-    ;;
-  frontend)
-    docker_local 10s exec "$container" \
-      wget --quiet --spider --timeout=5 http://127.0.0.1/
-    ;;
-  typst-worker)
-    docker_local 10s exec "$container" \
-      curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/healthz
-    ;;
-  pipeline)
-    docker_local 10s exec "$container" \
-      curl --fail --silent --show-error --max-time 5 http://127.0.0.1:7860/health
-    ;;
-  esac
+	case "$service" in
+	api)
+		docker_local 10s exec "$container" \
+			curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/api/health
+		;;
+	frontend)
+		docker_local 10s exec "$container" \
+			wget --quiet --spider --timeout=5 http://127.0.0.1/
+		;;
+	typst-worker)
+		docker_local 10s exec "$container" \
+			curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/healthz
+		;;
+	pipeline)
+		docker_local 10s exec "$container" \
+			curl --fail --silent --show-error --max-time 5 http://127.0.0.1:7860/health
+		;;
+	esac
 }
 
 wait_ready() {
-  local expected_image="$1"
-  local deadline=$((SECONDS + 150))
-  local attempt state
-  for ((attempt = 1; attempt <= 30 && SECONDS < deadline; attempt++)); do
-    state=$(docker_local 10s inspect --format '{{.Image}} {{.State.Running}}' "$container" 2>/dev/null) || state=unavailable
-    if [[ $state == "$expected_image true" ]] && probe >/dev/null 2>&1; then
-      log "$container is ready on image $expected_image"
-      return 0
-    fi
-    log "waiting for $container to run the requested image and pass HTTP readiness ($attempt/30)"
-    if ((attempt < 30 && SECONDS < deadline)); then
-      sleep 5
-    fi
-  done
-  return 1
+	local expected_image="$1"
+	local deadline=$((SECONDS + 150))
+	local attempt state
+	for ((attempt = 1; attempt <= 30 && SECONDS < deadline; attempt++)); do
+		state=$(docker_local 10s inspect --format '{{.Image}} {{.State.Running}}' "$container" 2>/dev/null) || state=unavailable
+		if [[ $state == "$expected_image true" ]] && probe >/dev/null 2>&1; then
+			log "$container is ready on image $expected_image"
+			return 0
+		fi
+		log "waiting for $container to run the requested image and pass HTTP readiness ($attempt/30)"
+		if ((attempt < 30 && SECONDS < deadline)); then
+			sleep 5
+		fi
+	done
+	return 1
 }
 
 on_exit() {
-  local status="$?"
-  trap - EXIT
-  # A second cancellation must not interrupt recovery. SIGKILL cannot be caught.
-  trap '' INT TERM HUP
-  if ((rollback_needed)); then
-    ((status != 0)) || status=1
-    log "deployment failed; restoring $container to $original_image"
-    if docker_local 30s tag "$original_image" "$latest_ref" &&
-      restart_service &&
-      wait_ready "$original_image"; then
-      log "rollback completed for $container"
-    else
-      log "ROLLBACK FAILED for $container; preserved image $original_image remains tagged $rollback_ref"
-    fi
-  fi
-  exit "$status"
+	local status="$?"
+	trap - EXIT
+	# A second cancellation must not interrupt recovery. SIGKILL cannot be caught.
+	trap '' INT TERM HUP
+	if ((rollback_needed)); then
+		((status != 0)) || status=1
+		log "deployment failed; restoring $container to $original_image"
+		if docker_local 30s tag "$original_image" "$latest_ref" &&
+			restart_service &&
+			wait_ready "$original_image"; then
+			log "rollback completed for $container"
+		else
+			log "ROLLBACK FAILED for $container; preserved image $original_image remains tagged $rollback_ref"
+		fi
+	fi
+	exit "$status"
 }
 
 trap on_exit EXIT
@@ -128,7 +128,7 @@ flock --exclusive --wait 600 9 || fail 'another Bosla deployment still holds the
 
 # Refuse a first deployment: there must be a known container image to restore.
 original_image=$(docker_local 30s inspect --format '{{.Image}}' "$container") ||
-  fail "existing container $container is missing; no rollback baseline"
+	fail "existing container $container is missing; no rollback baseline"
 [[ $original_image =~ ^sha256:[0-9a-f]{64}$ ]] || fail 'existing container has no valid image ID'
 
 log "pulling $image_ref; current image is $original_image"
