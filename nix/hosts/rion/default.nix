@@ -58,6 +58,15 @@
           }
         ];
 
+        # DCN 3.2 can exceed the 100us DET wait in dcn32_program_compbuf_size()
+        # and log REG_WAIT timeouts; extend it to 30ms (CachyOS/linux-cachyos#1013).
+        boot.kernelPatches = [
+          {
+            name = "amdgpu-dcn32-wait";
+            patch = ../../../patches/linux-amdgpu-dcn32-wait.patch;
+          }
+        ];
+
         # Same logical host, new mainboard: keep the existing NVMe layout and
         # the service identity (LAN IP, media disk, secrets, home config).
         # Use the existing 16.9G swap partition.
