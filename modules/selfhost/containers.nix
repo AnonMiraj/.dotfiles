@@ -127,6 +127,7 @@ in {
         # health endpoint on a timer any more, so VRAM is released on idle.
         environment = {
           USE_GPU = "true";
+          PYTHONUNBUFFERED = "1";
           TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL = "1";
           MODEL_AUTO_UNLOAD_TIMEOUT_SECONDS = "900";
         };
